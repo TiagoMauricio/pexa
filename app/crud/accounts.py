@@ -176,7 +176,7 @@ def remove_user_from_account(account_id: int, user_id: int, session: Session) ->
     session.commit()
 
 
-def get_account_members(account_id: int, session: Session) -> Sequence[dict]:
+def get_account_members(account_id: int, session: Session) -> list[dict]:
     """Get all members of an account with their details"""
     query = (
         select(User, AccountMembership)

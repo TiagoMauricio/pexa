@@ -81,7 +81,7 @@ async def get_account_members(
     account_id: int,
     user: Annotated[User, Depends(get_current_user)],
     session: Session = Depends(get_session),
-) -> list[dict]:
+) -> list[AccountMember]:
     if not account_crud.user_has_account_access(user.id, account_id, session):
         raise err.NotPermittedException(messages.RESOURCE_ACCESS_DENIED)
     return account_crud.get_account_members(account_id, session)

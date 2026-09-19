@@ -13,7 +13,9 @@ def find_transaction_by_id(transaction_id: int, session: Session) -> Transaction
     return t
 
 
-def create_transaction(transaction_data: BaseTransaction, user: User, session: Session):
+def create_transaction(
+    transaction_data: BaseTransaction, user: User, session: Session
+) -> Transaction:
     account: Account | None = acc_crud.get_account_by_id(
         transaction_data.account_id, user, session
     )

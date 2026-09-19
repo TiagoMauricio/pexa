@@ -46,7 +46,9 @@ def get_category_by_id(
         return None
 
 
-def create_category(user: User, session: Session, category_data: CategoryCreate):
+def create_category(
+    user: User, session: Session, category_data: CategoryCreate
+) -> Category:
     existing_category: Category | None = _user_category_exists(
         user, session, category_data
     )
