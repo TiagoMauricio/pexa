@@ -53,7 +53,7 @@ def get_account_by_id(account_id: int, user: User, session: Session) -> Account 
     # then check if user has access to it
     user_accounts = get_accounts_by_user(user_id=user.id, session=session)
     if account_id not in [acc.id for acc in user_accounts]:
-        raise err.NotPermitedException("You don't have access to this account")
+        raise err.NotPermittedException("You don't have access to this account")
     return session.get(Account, account_id)
 
 
@@ -105,7 +105,7 @@ def update_account(
     if not account:
         raise err.EntityNotFoundException("Account does not exist.")
     elif not user_is_account_owner(user.id, account_id, session):
-        raise err.NotPermitedException("You do not own this account.")
+        raise err.NotPermittedException("You do not own this account.")
 
     update_data = account_data.model_dump(exclude_unset=True)
 
@@ -176,7 +176,7 @@ def remove_user_from_account(account_id: int, user_id: int, session: Session) ->
     session.commit()
 
 
-def get_account_members(account_id: int, session: Session) -> Sequence[dict]:
+def get_account_members(account_id: int, session: Session) -> list[dict]:
     """Get all members of an account with their details"""
     query = (
         select(User, AccountMembership)
@@ -253,7 +253,7 @@ def get_account_transactions(
     session: Session,
 ) -> Sequence[Transaction]:
     if not user_has_account_access(user_id, account_id, session):
-        raise err.NotPermitedException(message=utils_msg.USER_HAS_NO_ACCOUNT_ACCESS)
+        raise err.NotPermittedException(message=utils_msg.USER_HAS_NO_ACCOUNT_ACCESS)
 
     statement: SelectOfScalar[Transaction] = (
         select(Transaction)

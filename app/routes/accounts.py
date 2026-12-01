@@ -81,9 +81,9 @@ async def get_account_members(
     account_id: int,
     user: Annotated[User, Depends(get_current_user)],
     session: Session = Depends(get_session),
-) -> list[dict]:
+) -> list[AccountMember]:
     if not account_crud.user_has_account_access(user.id, account_id, session):
-        raise err.NotPermitedException(messages.RESOURCE_ACCESS_DENIED)
+        raise err.NotPermittedException(messages.RESOURCE_ACCESS_DENIED)
     return account_crud.get_account_members(account_id, session)
 
 
@@ -99,7 +99,7 @@ async def add_account_member(
     session: Session = Depends(get_session),
 ) -> dict | None:
     if not account_crud.user_is_account_owner(user.id, account_id, session):
-        raise err.NotPermitedException(messages.RESOURCE_ACCESS_DENIED)
+        raise err.NotPermittedException(messages.RESOURCE_ACCESS_DENIED)
     if not session.get(User, body.user_id):
         raise err.EntityNotFoundException("User not found")
     account_crud.add_user_to_account(account_id, body.user_id, session)
@@ -117,7 +117,7 @@ async def remove_account_member(
     session: Session = Depends(get_session),
 ) -> None:
     if not account_crud.user_is_account_owner(user.id, account_id, session):
-        raise err.NotPermitedException(messages.RESOURCE_ACCESS_DENIED)
+        raise err.NotPermittedException(messages.RESOURCE_ACCESS_DENIED)
     account_crud.remove_user_from_account(account_id, user_id, session)
 
 

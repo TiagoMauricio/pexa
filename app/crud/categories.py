@@ -35,18 +35,20 @@ def get_category_by_id(
         if not category:
             raise err.EntityNotFoundException(CATEGORY_NOT_FOUND)
         if category.user_id and category.user_id != user.id:
-            raise err.NotPermitedException(
+            raise err.NotPermittedException(
                 f"User {user.id} tried to access Category {category_id}"
             )
         return category
-    except err.NotPermitedException as e:
+    except err.NotPermittedException as e:
         # return this instead so user doesn't know
         # if the Cat actually exists or not
         print(e.message)
         return None
 
 
-def create_category(user: User, session: Session, category_data: CategoryCreate):
+def create_category(
+    user: User, session: Session, category_data: CategoryCreate
+) -> Category:
     existing_category: Category | None = _user_category_exists(
         user, session, category_data
     )
@@ -78,7 +80,7 @@ def update_category(
         if not category:
             raise err.EntityNotFoundException(CATEGORY_NOT_FOUND)
         if category.user_id != user.id or category.is_default:
-            raise err.NotPermitedException(
+            raise err.NotPermittedException(
                 f"User {user.id} tried to update Category {category_id}"
             )
 
@@ -99,7 +101,7 @@ def update_category(
         session.refresh(category)
         return category
 
-    except err.NotPermitedException as e:
+    except err.NotPermittedException as e:
         print(e.message)
         return None
 
@@ -109,7 +111,7 @@ def delete_category(user: User, session: Session, category_id: int) -> bool:
     if not category:
         raise err.EntityNotFoundException(CATEGORY_NOT_FOUND)
     if category.is_default:
-        raise err.NotPermitedException("You can't delete a default category.")
+        raise err.NotPermittedException("You can't delete a default category.")
     session.delete(category)
     session.commit()
     return True

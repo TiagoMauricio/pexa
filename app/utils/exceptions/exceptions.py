@@ -10,7 +10,7 @@ class EntityNotFoundException(PexaException):
     pass
 
 
-class NotPermitedException(PexaException):
+class NotPermittedException(PexaException):
     """Exception to raise instead of HTTPException 403"""
 
     pass
