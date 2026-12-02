@@ -40,11 +40,15 @@ clean:
 
 # Build Docker image
 build:
-	docker build -t $(IMAGE_NAME):$(IMAGE_TAG) .
+	docker compose build pexa
 
-# Deploy with docker compose (pexa + caddy)
+# Start deployment using existing images
 run:
 	docker compose up -d
+
+# Build and deploy containers
+deploy:
+	docker compose up -d --build
 
 # Stop docker compose deployment
 stop:
@@ -77,8 +81,9 @@ help:
 	@echo "  clean       - Clean up cache files"
 	@echo "  help        - Show this help message"
 	@echo "  db-init     - Setup user for manual testing (NOTE: needs api running)"
-	@echo "  build       - Build Docker image (IMAGE_NAME=pexa IMAGE_TAG=latest)"
-	@echo "  run         - Deploy with docker compose (pexa + caddy)"
+	@echo "  build       - Build Docker Images"
+	@echo "  run         - Start deployment without rebuilding"
+	@echo "  deploy      - Build and deploy"
 	@echo "  stop        - Stop docker compose deployment"
 	@echo "  logs        - Tail logs from all services"
 	@echo "  status      - Show status of running containers"

@@ -1,5 +1,8 @@
 services:
   pexa:
+    build:
+      context: .
+      dockerfile: Dockerfile
     image: pexa:latest
     env_file: .env
     volumes:
