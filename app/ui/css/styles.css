@@ -1,0 +1,78 @@
+body {
+  background: #f5f7fa;
+  color: #253047;
+}
+
+.navbar-brand {
+  font-weight: 600;
+}
+
+.dashboard-card {
+  border: 0;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+}
+
+.card {
+  border: 0;
+  border-radius: 12px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+}
+
+.card h5 {
+  font-size: 1rem;
+  font-weight: 600;
+  margin-bottom: 1.25rem;
+}
+
+.dashboard-card h2 {
+  font-size: 1.8rem;
+  font-weight: 700;
+}
+
+canvas {
+  max-height: 300px;
+}
+
+.table th {
+  color: #697386;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.table td {
+  font-size: 0.9rem;
+}
+
+@media (max-width: 576px) {
+  main.container-fluid {
+    padding: 1rem !important;
+  }
+}
+
+.login-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: #f5f7fa;
+}
+
+.login-container {
+  width: 100%;
+  max-width: 440px;
+}
+
+.login-card {
+  border: 0;
+  border-radius: 16px;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
+}
+
+.login-card .form-control {
+  border-radius: 8px;
+}
+
+.login-card .btn {
+  border-radius: 8px;
+}
