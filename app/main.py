@@ -2,6 +2,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 
 from app.config import settings
 from app.database import create_db_and_tables
@@ -42,6 +43,14 @@ async def health_check():
 
 # Include routers
 app.include_router(api_router, prefix="/api")
+
+# Add UI route
+
+app.mount(
+    path="/ui",
+    app=StaticFiles(directory="app/ui", html=True),
+    name="ui"
+)
 
 
 # Exception Handlers
