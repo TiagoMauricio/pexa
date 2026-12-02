@@ -50,15 +50,7 @@ git clone https://github.com/TiagoMauricio/pexa.git
 cd pexa
 ```
 
-## 3. Build the Docker image
-
-```sh
-make build
-```
-
-This creates the `pexa:latest` image locally.
-
-## 4. Create the environment file
+## 3. Create the environment file
 
 Copy the example file:
 
@@ -87,7 +79,7 @@ openssl rand -hex 32
 
 Run it twice — once for each value.
 
-## 5. Create the Caddyfile
+## 4. Create the Caddyfile
 
 Caddy uses a `Caddyfile` to configure the reverse proxy and provision TLS certificates.
 
@@ -101,24 +93,24 @@ api.yourdomain.com {
 
 Caddy will automatically obtain and renew a TLS certificate for that domain via Let's Encrypt. No further TLS configuration is needed.
 
-## 6. Create the data directory
+## 5. Create the data directory
 
 The database file is stored in `./data` on the host. Create the directory and set the correct ownership before starting the stack:
 
 ```sh
-mkdir -p data
+mkdir data
 sudo chown -R 100:100 data
 ```
 
 The container runs as a non-root user with UID/GID `1000`. Without the correct ownership Docker will mount the directory as `root` and the container won't be able to write the database file.
 
-## 7. Start the stack
+## 6. Start the stack
 
 ```sh
-make run
+make deploy
 ```
 
-This runs `docker compose up -d`, starting both the `pexa` and `caddy` containers.
+This runs `docker compose up -d --build`, starting both the `pexa` and `caddy` containers.
 
 On first start, Pexa automatically applies all database migrations before the API becomes available.
 
@@ -130,24 +122,32 @@ Check that the API is healthy:
 curl https://api.yourdomain.com/api/health
 # {"status":"ok"}
 ```
-
-## Useful commands
-
-```sh
-make logs      # Tail logs from all services
-make status    # Show container status
-make restart   # Restart all containers
-make stop      # Stop the stack
-```
-
 ## Updating
 
 When a new version is released, pull the latest code, rebuild the image, and restart:
 
 ```sh
 git pull
-make build
-make restart
+make deploy
+```
+This rebuilds the application image where necessary
+and recreates containers using the updated image.
+
+Existing Docker build cache is reused where possible.
+
+Database migrations are automatically applied
+when the application container starts.
+
+## Useful commands
+
+```sh
+make build      # Build images
+make run        # Start without rebuilding
+make deploy     # Build and deploy
+make logs       # View logs
+make status     # Check containers
+make restart    # Restart containers
+make stop       # Stop deployment
 ```
 
-Migrations are applied automatically on each container start.
+Run `make help` for the full list.

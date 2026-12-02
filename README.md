@@ -66,20 +66,32 @@ uvicorn app.main:app --reload
 make db-init
 ```
 
-## Docker
+## Docker Compose
 
-Build and run with Docker:
+1. Create and configure your environment file:
 
 ```sh
-cd pexa
-docker build -t pexa .
-docker run -p 8000:8000 \
-  -v $(pwd)/.env:/app/.env \
-  -v $(pwd)/db.sqlite3:/app/db.sqlite3 \
-  pexa
-
+cp env.example .env
 ```
 **NOTE**: make sure to have `.env` on the directory you're running the docker command on. This will also create a database file if it doesn't exist.
+
+2. Create database directory:
+
+```sh
+mkdir data
+```
+
+3. Build the Docker image:
+
+```sh
+make build
+```
+
+4. Start Pexa:
+
+```sh
+make run
+```
 
 ## Deployment
 
