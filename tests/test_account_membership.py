@@ -18,30 +18,14 @@ def test_get_user_accounts_with_owner_field(
 def test_owner_is_correct(helpers, client: TestClient, token, user, account):
     """The owner field matches the user who created the account"""
     # Register to get the user id from the response
-    register_response = client.post(
-        "/api/auth/register",
-        json={
-            "email": "owner_check@fixture.com",
-            "name": "X",
-            "password": "testpass123",
-        },
-    )
-    owner_user = register_response.json()
-    owner_token = create_access_token(data={"sub": owner_user["email"]})
-    owner_headers = helpers.get_bearer_headers(owner_token)
-
-    new_account = client.post(
-        "/api/accounts",
-        headers=owner_headers,
-        json={"name": "Owner Check Account", "currency_code": "USD"},
-    ).json()
+    owner_headers = helpers.get_bearer_headers(token)
 
     response = client.get(
-        f"/api/users/{owner_user['id']}/accounts", headers=owner_headers
+        f"/api/users/{user['id']}/accounts", headers=owner_headers
     )
     data = response.json()
-    assert data[0]["id"] == new_account["id"]
-    assert data[0]["owner"] == owner_user["id"]
+    assert data[0]["id"] == account["id"]
+    assert data[0]["owner"] == user["id"]
 
 
 def test_get_user_accounts_forbidden(helpers, client: TestClient, token, second_user):

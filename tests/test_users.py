@@ -71,16 +71,11 @@ def test_deactivate_me_unauthenticated(client: TestClient):
     assert response.status_code == 401
 
 
-def test_deactivate_me(helpers, client: TestClient):
+def test_deactivate_me(helpers, client: TestClient, user):
     """DELETE /api/users/me deactivates the account; subsequent auth fails"""
-    # Register a throwaway user
-    user_data = {
-        "email": "todeactivate@fixture.com",
-        "name": "To Deactivate",
-        "password": "testpassword123",
-    }
-    client.post("/api/auth/register", json=user_data)
-    token = create_access_token(data={"sub": user_data["email"]})
+
+    client.post("/api/auth/register", json=user)
+    token = create_access_token(data={"sub": str(user["id"])})
     headers = helpers.get_bearer_headers(token)
 
     response = client.delete("/api/users/me", headers=headers)

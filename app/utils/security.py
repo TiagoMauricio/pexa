@@ -70,7 +70,7 @@ def verify_token(token: str) -> dict[str, Any]:
         return payload
     except jwt.ExpiredSignatureError:
         raise err.AuthenticationException("Access token has expired")
-    except jwt.PyJWTError:
+    except jwt.PyJWTError as e:
         raise credentials_exception
 
 
@@ -82,7 +82,7 @@ def create_refresh_token(data: dict[str, Any], user_id: int, db: Session) -> str
     token = jwt.encode(
         to_encode, settings.refresh_token_secret_key, algorithm=ALGORITHM
     )
-    db.add(RefreshToken(token=token, user_id=user_id, expires_at=expire))
+    db.add(RefreshToken(token=token, user_id=str(user_id), expires_at=expire))
     db.commit()
     return token
 
