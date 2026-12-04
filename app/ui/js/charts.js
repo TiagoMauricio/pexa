@@ -1,14 +1,14 @@
 let timeChart;
 let categoryChart;
 
-export function renderCharts(expenses) {
+export function renderCharts(transactions) {
   const byDate = {};
   const byCategory = {};
 
-  for (const expense of expenses) {
-    const amount = Number(expense.amount || 0);
-    const date = expense.date || "Unknown";
-    const category = expense.category || "Other";
+  for (const transaction of transactions) {
+    const amount = Number(transaction.amount || 0);
+    const date = transaction.date || "Unknown";
+    const category = transaction.category || "Other";
 
     byDate[date] = (byDate[date] || 0) + amount;
     byCategory[category] = (byCategory[category] || 0) + amount;
@@ -18,13 +18,13 @@ export function renderCharts(expenses) {
   if (categoryChart) categoryChart.destroy();
 
   timeChart = new Chart(
-    document.getElementById("expensesChart"),
+    document.getElementById("transactionsChart"),
     {
       type: "line",
       data: {
         labels: Object.keys(byDate).sort(),
         datasets: [{
-          label: "Expenses",
+          label: "Transactions",
           data: Object.keys(byDate).sort().map(date => byDate[date]),
           tension: 0.3,
           fill: true

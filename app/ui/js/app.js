@@ -6,11 +6,10 @@ if (!isAuthenticated()) {
   loadDashboard();
 }
 
-import { getExpenses, createExpense, renderExpenses, calculateSummary }
-  from "./expenses.js";
+import { getTransactions, createTransaction, renderTransactions, calculateSummary }
+  from "./transactions.js";
 
 import { renderCharts } from "./charts.js";
-import { logout } from "./auth.js";
 
 const currency = new Intl.NumberFormat("en-GB", {
   style: "currency",
@@ -31,20 +30,20 @@ async function loadDashboard() {
   clearError();
 
   try {
-    const expenses = await getExpenses();
+    const transactions = await getTransactions();
 
-    renderExpenses(expenses);
-    renderCharts(expenses);
+    renderTransactions(transactions);
+    renderCharts(transactions);
 
-    const summary = calculateSummary(expenses);
+    const summary = calculateSummary(transactions);
 
-    document.getElementById("totalExpenses").textContent =
+    document.getElementById("totalTransactions").textContent =
       currency.format(summary.total);
 
-    document.getElementById("expenseCount").textContent =
+    document.getElementById("transactionCount").textContent =
       summary.count;
 
-    document.getElementById("averageExpense").textContent =
+    document.getElementById("averageTransaction").textContent =
       currency.format(summary.average);
 
   } catch (error) {
@@ -58,7 +57,7 @@ document.getElementById("refreshBtn")
 document.getElementById("logoutBtn")
   .addEventListener("click", logout);
 
-document.getElementById("expenseForm")
+document.getElementById("transactionForm")
   .addEventListener("submit", async (event) => {
     event.preventDefault();
     clearError();
@@ -66,7 +65,7 @@ document.getElementById("expenseForm")
     const form = event.currentTarget;
     const data = new FormData(form);
 
-    const expense = {
+    const transaction = {
       description: data.get("description"),
       amount: Number(data.get("amount")),
       category: data.get("category"),
@@ -74,12 +73,12 @@ document.getElementById("expenseForm")
     };
 
     try {
-      await createExpense(expense);
+      await createTransaction(transaction);
 
       form.reset();
 
       bootstrap.Modal.getOrCreateInstance(
-        document.getElementById("expenseModal")
+        document.getElementById("transactionModal")
       ).hide();
 
       await loadDashboard();
