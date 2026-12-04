@@ -79,6 +79,7 @@ cp env.example .env
 
 ```sh
 mkdir data
+sudo chown 1000:1000 data
 ```
 
 3. Build the Docker image:
