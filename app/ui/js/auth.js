@@ -1,7 +1,9 @@
 const BASE_URL = "";
 
 export function isAuthenticated() {
-  return Boolean(localStorage.getItem("access_token"));
+  const accessToken = localStorage.getItem("access_token");
+  console.log(parseJwt(accessToken))
+  return Boolean(accessToken)
 }
 
 export async function login(email, password) {
@@ -80,4 +82,18 @@ export async function logout() {
     localStorage.removeItem("refresh_token");
     window.location.href = "/ui/login.html";
   }
+}
+
+export async function getCurrentUser() {
+
+}
+
+function parseJwt (token) {
+    var base64Url = token.split('.')[1];
+    var base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+    var jsonPayload = decodeURIComponent(window.atob(base64).split('').map(function(c) {
+        return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
+    }).join(''));
+
+    return JSON.parse(jsonPayload);
 }

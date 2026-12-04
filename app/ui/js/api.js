@@ -1,37 +1,51 @@
-import { apiRequest } from "./api.js";
+const BASE_URL = ""; // Same origin as FastAPI. Example: "http://localhost:8000"
 
-export async function login(email, password) {
-  const body = new URLSearchParams();
+async function request(path, options = {}) {
+  const token = localStorage.getItem("access_token");
 
-  body.set("username", email);
-  body.set("password", password);
+  const headers = {
+    "Content-Type": "application/json",
+    ...options.headers
+  };
 
-  const tokens = await apiRequest("/auth/login", {
-    method: "POST",
-    body
+  if (token) {
+    headers.Authorization = `Bearer ${token}`;
+  }
+
+  const response = await fetch(`${BASE_URL}${path}`, {
+    ...options,
+    headers
   });
 
-  localStorage.setItem("access_token", tokens.access_token);
-  localStorage.setItem("refresh_token", tokens.refresh_token);
-
-  return tokens;
-}
-
-export async function logout() {
-  const refreshToken = localStorage.getItem("refresh_token");
-
-  try {
-    if (refreshToken) {
-      await apiRequest(
-        `/auth/logout?${new URLSearchParams({
-          refresh_token: refreshToken
-        })}`,
-        { method: "POST" }
-      );
-    }
-  } finally {
+  if (response.status === 401) {
     localStorage.removeItem("access_token");
-    localStorage.removeItem("refresh_token");
-    window.location.href = "/ui/login.html";
+    throw new Error("Session expired. Please log in again.");
   }
+
+  if (!response.ok) {
+    const message = await response.text();
+    throw new Error(message || `API error: ${response.status}`);
+  }
+
+  if (response.status === 204) return null;
+
+  return response.json();
 }
+
+export const api = {
+  get: (path) => request(path),
+
+  post: (path, data) => request(path, {
+    method: "POST",
+    body: JSON.stringify(data)
+  }),
+
+  put: (path, data) => request(path, {
+    method: "PUT",
+    body: JSON.stringify(data)
+  }),
+
+  delete: (path) => request(path, {
+    method: "DELETE"
+  })
+};
