@@ -104,7 +104,7 @@ def user_created(client: TestClient):
 @pytest.fixture(scope="module", name="token")
 def jwt_token(client: TestClient, user):
 
-    token = create_access_token(data={"sub": str(user["id"])})
+    token = create_access_token(user_id=user["id"])
     yield token
 
 
@@ -130,5 +130,5 @@ def second_user_fixture(client: TestClient):
 
 @pytest.fixture(scope="module", name="second_token")
 def second_token_fixture(second_user):
-    token = create_access_token(data={"sub": str(second_user["id"])})
+    token = create_access_token(user_id=second_user["id"])
     yield token

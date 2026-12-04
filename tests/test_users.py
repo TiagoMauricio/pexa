@@ -75,7 +75,7 @@ def test_deactivate_me(helpers, client: TestClient, user):
     """DELETE /api/users/me deactivates the account; subsequent auth fails"""
 
     client.post("/api/auth/register", json=user)
-    token = create_access_token(data={"sub": str(user["id"])})
+    token = create_access_token(user_id=user["id"])
     headers = helpers.get_bearer_headers(token)
 
     response = client.delete("/api/users/me", headers=headers)

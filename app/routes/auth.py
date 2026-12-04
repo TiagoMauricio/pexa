@@ -75,7 +75,7 @@ async def login(
     session.commit()
     session.refresh(user)
 
-    access_token = create_access_token(data={"sub": str(user.id)})
+    access_token = create_access_token(user_id=user.id)
     refresh_token = create_refresh_token(
         data={"sub": user.id}, user_id=user.id, db=session
     )
@@ -99,7 +99,7 @@ async def refresh_token(
         user_id: int = int(payload.get("sub"))
         user = user_crud.find_user_by_id(user_id=user_id, session=session)
         revoke_refresh_token(token=token_data.refresh_token, db=session)
-        access_token: str = create_access_token(data={"sub": user.id})
+        access_token: str = create_access_token(user_id=user.id)
         refresh_token: str = create_refresh_token(
             data={"sub": user.id}, user_id=user.id, db=session
         )
