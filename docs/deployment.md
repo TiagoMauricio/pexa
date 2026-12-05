@@ -99,7 +99,7 @@ The database file is stored in `./data` on the host. Create the directory and se
 
 ```sh
 mkdir data
-sudo chown -R 100:100 data
+sudo chown -R 1000:1000 data
 ```
 
 The container runs as a non-root user with UID/GID `1000`. Without the correct ownership Docker will mount the directory as `root` and the container won't be able to write the database file.

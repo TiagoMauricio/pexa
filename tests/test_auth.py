@@ -1,6 +1,8 @@
 from fastapi.testclient import TestClient
 from sqlmodel import Session
+import jwt
 
+from app.config import settings
 from app.models import User
 
 
@@ -120,3 +122,14 @@ def test_user_password_is_hashed(client: TestClient, session: Session):
     assert db_user.password_hash != user_data["password"]
     print(db_user.password_hash)
     assert db_user.password_hash.startswith("$argon2id$")
+
+
+def test_jwt_payload_correct(client: TestClient, session: Session, user, token):
+    """
+    Test that JWT payload contains correct user information
+    """
+    # Decode and verify token payload
+    decoded = jwt.decode(token, settings.secret_key, algorithms=["HS256"])
+    assert decoded.get("sub") == str(user["id"])
+    assert decoded.get("type") == "access"
+    assert type(decoded.get("exp")) == int

@@ -75,9 +75,9 @@ async def login(
     session.commit()
     session.refresh(user)
 
-    access_token = create_access_token(data={"sub": user.email})
+    access_token = create_access_token(user_id=user.id)
     refresh_token = create_refresh_token(
-        data={"sub": user.email}, user_id=user.id, db=session
+        data={"sub": user.id}, user_id=user.id, db=session
     )
 
     return Token(
@@ -96,12 +96,12 @@ async def refresh_token(
     """
     try:
         payload = verify_refresh_token(token_data.refresh_token, db=session)
-        user_email = payload.get("sub")
-        user = user_crud.find_user_by_email(email=user_email, session=session)
+        user_id: int = int(payload.get("sub"))
+        user = user_crud.find_user_by_id(user_id=user_id, session=session)
         revoke_refresh_token(token=token_data.refresh_token, db=session)
-        access_token: str = create_access_token(data={"sub": user_email})
+        access_token: str = create_access_token(user_id=user.id)
         refresh_token: str = create_refresh_token(
-            data={"sub": user_email}, user_id=user.id, db=session
+            data={"sub": user.id}, user_id=user.id, db=session
         )
         return Token(
             access_token=access_token, refresh_token=refresh_token, token_type="bearer"
