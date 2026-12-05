@@ -90,6 +90,7 @@ def user_created(client: TestClient):
 
     test_password = "testpassword123"
     user_data = {
+        "id": 1,
         "email": "user@fixture.com",
         "name": "Fixture User",
         "password": test_password,
@@ -97,13 +98,13 @@ def user_created(client: TestClient):
 
     response = client.post("/api/auth/register", json=user_data)
 
-    yield user_data
+    yield response.json()
 
 
 @pytest.fixture(scope="module", name="token")
 def jwt_token(client: TestClient, user):
 
-    token = create_access_token(data={"sub": user["email"]})
+    token = create_access_token(user_id=user["id"])
     yield token
 
 
@@ -118,6 +119,7 @@ def create_account(client: TestClient, token: str):
 @pytest.fixture(scope="module", name="second_user")
 def second_user_fixture(client: TestClient):
     user_data = {
+        "id": 2,
         "email": "member@fixture.com",
         "name": "Member User",
         "password": "testpassword123",
@@ -128,5 +130,5 @@ def second_user_fixture(client: TestClient):
 
 @pytest.fixture(scope="module", name="second_token")
 def second_token_fixture(second_user):
-    token = create_access_token(data={"sub": second_user["email"]})
+    token = create_access_token(user_id=second_user["id"])
     yield token

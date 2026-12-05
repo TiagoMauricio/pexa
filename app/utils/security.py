@@ -42,11 +42,10 @@ def verify_password(plain_password: str, hashed_password: str) -> bool:
         raise err.PasswordVerificationException("Error during password verification")
 
 
-def create_access_token(data: dict[str, Any]) -> str:
+def create_access_token(user_id: int) -> str:
     """Create a new JWT access token"""
-    to_encode = data.copy()
     expire = datetime.now(timezone.utc) + timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
-    to_encode.update({"exp": expire, "type": "access"})
+    to_encode = ({"sub": str(user_id), "exp": expire, "type": "access"})
     return jwt.encode(to_encode, settings.secret_key, algorithm=ALGORITHM)
 
 
@@ -70,7 +69,7 @@ def verify_token(token: str) -> dict[str, Any]:
         return payload
     except jwt.ExpiredSignatureError:
         raise err.AuthenticationException("Access token has expired")
-    except jwt.PyJWTError:
+    except jwt.PyJWTError as e:
         raise credentials_exception
 
 
@@ -82,7 +81,7 @@ def create_refresh_token(data: dict[str, Any], user_id: int, db: Session) -> str
     token = jwt.encode(
         to_encode, settings.refresh_token_secret_key, algorithm=ALGORITHM
     )
-    db.add(RefreshToken(token=token, user_id=user_id, expires_at=expire))
+    db.add(RefreshToken(token=token, user_id=str(user_id), expires_at=expire))
     db.commit()
     return token
 

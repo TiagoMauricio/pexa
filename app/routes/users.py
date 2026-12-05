@@ -14,6 +14,7 @@ from app.schemas.users import UserUpdate
 from app.utils import messages
 from app.utils.dependencies import get_current_user
 from app.utils.exceptions import exceptions as err
+from app.utils.security import revoke_refresh_token
 
 router: APIRouter = APIRouter()
 
@@ -43,7 +44,6 @@ async def deactivate_me(
 ) -> None:
     """Deactivate current user account"""
     user_crud.deactivate_user(user, session)
-
 
 @router.get(path="", response_model=list[UserResponse])
 async def get_all_users(
