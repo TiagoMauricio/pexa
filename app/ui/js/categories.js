@@ -18,3 +18,9 @@ export async function renderFormCategories() {
   };
 
 }
+
+export async function getCategoryById(categoryId) {
+  const response = await api.get(`${CATEGORIES_ENDPOINT}/${categoryId}`)
+  console.log(response)
+  return response
+}

@@ -1,3 +1,5 @@
+import { getCategoryById } from "./categories";
+
 let timeChart;
 let categoryChart;
 
@@ -8,7 +10,7 @@ export function renderCharts(transactions) {
   for (const transaction of transactions) {
     const amount = Number(transaction.amount || 0);
     const date = transaction.date || "Unknown";
-    const category = transaction.category || "Other";
+    const category = getCategoryById(transaction.category_id).name || "Other";
 
     byDate[date] = (byDate[date] || 0) + amount;
     byCategory[category] = (byCategory[category] || 0) + amount;

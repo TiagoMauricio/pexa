@@ -1,5 +1,5 @@
 import { isAuthenticated, logout, getCurrentUser } from "./auth.js";
-import { getUserAccouts } from "./accounts.js";
+import { getUserAccouts, getCurrentAccount, setCurrentAccount} from "./accounts.js";
 
 if (!isAuthenticated()) {
   console.log("notauthenticated: app")
@@ -8,10 +8,10 @@ if (!isAuthenticated()) {
   // Fetch account name
   const userId = getCurrentUser()
   const userAccounts = await getUserAccouts(userId)
-  let currentAccount = await userAccounts[0]
+  let currentAccount = setCurrentAccount(userAccounts[0]);
   document.getElementById("accountName").textContent = currentAccount.name
   document.getElementById("currencyCode").textContent = currentAccount.currency_code
-  loadDashboard(currentAccount);
+  loadDashboard(getCurrentAccount());
 }
 
 
@@ -84,7 +84,7 @@ document.getElementById("transactionForm")
       amount: Number(data.get("amount")),
       category_id: data.get("category"),
       date: data.get("date"),
-      account_id: await currentAccount.id
+      account_id: getCurrentAccount().id
     };
 
     try {
@@ -96,7 +96,7 @@ document.getElementById("transactionForm")
         document.getElementById("transactionModal")
       ).hide();
 
-      await loadDashboard();
+      await loadDashboard(getCurrentAccount());
 
     } catch (error) {
       showError(error.message);

@@ -1,5 +1,6 @@
 import { api } from "./api.js";
 import { TRANSACTIONS_ENDPOINT, ACCOUNTS_ENDPOINT } from "./constants.js"
+import { getCategoryById } from "./categories.js"
 
 export async function getTransactions(accountId) {
   const result = await api.get(`${ACCOUNTS_ENDPOINT}/${accountId}/transactions`);
@@ -8,11 +9,11 @@ export async function getTransactions(accountId) {
   return Array.isArray(result) ? result : result.items ?? [];
 }
 
-export async function createTransaction(transaction, accountId) {
+export async function createTransaction(transaction) {
   return api.post(TRANSACTIONS_ENDPOINT, transaction);
 }
 
-export function renderTransactions(transactions) {
+export async function renderTransactions(transactions) {
   const table = document.getElementById("transactionsTable");
 
   if (!transactions.length) {
@@ -28,11 +29,14 @@ export function renderTransactions(transactions) {
   for (const transaction of transactions) {
     const row = document.createElement("tr");
 
+    const transactionCategory = await getCategoryById(transaction.category_id)
+    const transactionValue = !transactionCategory.is_expense ? transaction.amount : transaction.amount * -1
+    console.log(transactionValue)
     const values = [
       transaction.date ?? "",
       transaction.description ?? "",
-      transaction.category ?? "",
-      Number(transaction.amount ?? 0).toFixed(2)
+      transactionCategory.name ?? "",
+      Number(transactionValue ?? null).toFixed(2)
     ];
 
     for (const value of values) {
