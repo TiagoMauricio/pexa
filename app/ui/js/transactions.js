@@ -1,14 +1,14 @@
 import { api } from "./api.js";
-import { TRANSACTIONS_ENDPOINT } from "./constants.js"
+import { TRANSACTIONS_ENDPOINT, ACCOUNTS_ENDPOINT } from "./constants.js"
 
-export async function getTransactions() {
-  const result = await api.get(TRANSACTIONS_ENDPOINT);
+export async function getTransactions(accountId) {
+  const result = await api.get(`${ACCOUNTS_ENDPOINT}/${accountId}/transactions`);
 
   // Supports either an array or { items: [...] }.
   return Array.isArray(result) ? result : result.items ?? [];
 }
 
-export async function createTransaction(transaction) {
+export async function createTransaction(transaction, accountId) {
   return api.post(TRANSACTIONS_ENDPOINT, transaction);
 }
 

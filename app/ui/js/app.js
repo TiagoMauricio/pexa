@@ -1,13 +1,23 @@
-import { isAuthenticated, logout } from "./auth.js";
+import { isAuthenticated, logout, getCurrentUser } from "./auth.js";
+import { getUserAccouts } from "./accounts.js";
 
 if (!isAuthenticated()) {
+  console.log("notauthenticated: app")
   window.location.replace("/ui/login.html");
 } else {
-  loadDashboard();
+  // Fetch account name
+  const userId = getCurrentUser()
+  const userAccounts = await getUserAccouts(userId)
+  let currentAccount = await userAccounts[0]
+  document.getElementById("accountName").textContent = currentAccount.name
+  document.getElementById("currencyCode").textContent = currentAccount.currency_code
+  loadDashboard(currentAccount);
 }
+
 
 import { getTransactions, createTransaction, renderTransactions, calculateSummary }
   from "./transactions.js";
+import { renderFormCategories } from "./categories.js";
 
 import { renderCharts } from "./charts.js";
 
@@ -26,11 +36,11 @@ function clearError() {
   document.getElementById("errorMessage").classList.add("d-none");
 }
 
-async function loadDashboard() {
+async function loadDashboard(currentAccount) {
   clearError();
 
   try {
-    const transactions = await getTransactions();
+    const transactions = await getTransactions(currentAccount.id);
 
     renderTransactions(transactions);
     renderCharts(transactions);
@@ -57,6 +67,10 @@ document.getElementById("refreshBtn")
 document.getElementById("logoutBtn")
   .addEventListener("click", logout);
 
+// Fill categories
+renderFormCategories()
+
+
 document.getElementById("transactionForm")
   .addEventListener("submit", async (event) => {
     event.preventDefault();
@@ -68,8 +82,9 @@ document.getElementById("transactionForm")
     const transaction = {
       description: data.get("description"),
       amount: Number(data.get("amount")),
-      category: data.get("category"),
-      date: data.get("date")
+      category_id: data.get("category"),
+      date: data.get("date"),
+      account_id: await currentAccount.id
     };
 
     try {

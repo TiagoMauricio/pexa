@@ -2,7 +2,6 @@ const BASE_URL = "";
 
 export function isAuthenticated() {
   const accessToken = localStorage.getItem("access_token");
-  console.log(parseJwt(accessToken))
   return Boolean(accessToken)
 }
 
@@ -84,9 +83,8 @@ export async function logout() {
   }
 }
 
-export async function getCurrentUser() {
-
-}
+export function getCurrentUser() {
+  return parseJwt(localStorage.getItem("access_token")).sub;}
 
 function parseJwt (token) {
     var base64Url = token.split('.')[1];

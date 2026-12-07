@@ -20,8 +20,8 @@
   <main class="container-fluid p-4">
     <div class="d-flex justify-content-between align-items-center mb-4">
       <div>
-        <h1 class="h3 mb-1">Dashboard</h1>
-        <p class="text-muted mb-0">Your financial overview</p>
+        <h1 class="h3 mb-1" id="accountName"></h1>
+        <p class="text-muted mb-0" id="currencyCode"></p>
       </div>
       <button class="btn btn-primary" data-bs-toggle="modal"
               data-bs-target="#transactionModal">
@@ -122,8 +122,8 @@
                  step="0.01" class="form-control mb-3" required>
 
           <label class="form-label" for="category">Category</label>
-          <input id="category" name="category" class="form-control mb-3"
-                 required>
+            <select id="category" name="category" class="form-control mb-3" required>
+            </select>
 
           <label class="form-label" for="date">Date</label>
           <input id="date" name="date" type="date"
