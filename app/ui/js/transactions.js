@@ -31,7 +31,6 @@ export async function renderTransactions(transactions) {
 
     const transactionCategory = await getCategoryById(transaction.category_id)
     const transactionValue = !transactionCategory.is_expense ? transaction.amount : transaction.amount * -1
-    console.log(transactionValue)
     const values = [
       transaction.date ?? "",
       transaction.description ?? "",
@@ -50,14 +49,22 @@ export async function renderTransactions(transactions) {
   }
 }
 
-export function calculateSummary(transactions) {
-  const total = transactions.reduce(
-    (sum, transaction) => sum + Number(transaction.amount || 0), 0
-  );
+export async function calculateSummary(transactions) {
+  let income = 0;
+  let balance = 0;
+  let volume = 0;
+  for (const t of transactions) {
+    volume = volume + t.amount
+    // don't like this
+    const tc = await getCategoryById(t.category_id);
+    income = tc.is_expense ? income : income + t.amount
+    balance = tc.is_expense ? balance - t.amount : balance + t.amount
+  }
+
 
   return {
-    total,
-    count: transactions.length,
-    average: transactions.length ? total / transactions.length : 0
+    volume,
+    income,
+    balance
   };
 }

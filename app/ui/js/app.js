@@ -2,7 +2,6 @@ import { isAuthenticated, logout, getCurrentUser } from "./auth.js";
 import { getUserAccouts, getCurrentAccount, setCurrentAccount} from "./accounts.js";
 
 if (!isAuthenticated()) {
-  console.log("notauthenticated: app")
   window.location.replace("/ui/login.html");
 } else {
   // Fetch account name
@@ -11,7 +10,7 @@ if (!isAuthenticated()) {
   let currentAccount = setCurrentAccount(userAccounts[0]);
   document.getElementById("accountName").textContent = currentAccount.name
   document.getElementById("currencyCode").textContent = currentAccount.currency_code
-  loadDashboard(getCurrentAccount());
+  loadDashboard();
 }
 
 
@@ -20,11 +19,6 @@ import { getTransactions, createTransaction, renderTransactions, calculateSummar
 import { renderFormCategories } from "./categories.js";
 
 import { renderCharts } from "./charts.js";
-
-const currency = new Intl.NumberFormat("en-GB", {
-  style: "currency",
-  currency: "EUR"
-});
 
 function showError(message) {
   const element = document.getElementById("errorMessage");
@@ -36,8 +30,14 @@ function clearError() {
   document.getElementById("errorMessage").classList.add("d-none");
 }
 
-async function loadDashboard(currentAccount) {
+async function loadDashboard() {
   clearError();
+
+  const currentAccount = await getCurrentAccount()
+  const currency = new Intl.NumberFormat("en-GB", {
+    style: "currency",
+    currency: currentAccount.currency_code
+  });
 
   try {
     const transactions = await getTransactions(currentAccount.id);
@@ -45,16 +45,21 @@ async function loadDashboard(currentAccount) {
     renderTransactions(transactions);
     renderCharts(transactions);
 
-    const summary = calculateSummary(transactions);
+    const summary = await calculateSummary(transactions);
 
-    document.getElementById("totalTransactions").textContent =
-      currency.format(summary.total);
+    // make it coloured based on the Number
+    // negative red
+    // positive green
+    // income green
+    // volume black
+    document.getElementById("totalBalance").textContent =
+      currency.format(summary.balance);
 
-    document.getElementById("transactionCount").textContent =
-      summary.count;
+    document.getElementById("totalIncome").textContent =
+      currency.format(summary.income);
 
-    document.getElementById("averageTransaction").textContent =
-      currency.format(summary.average);
+    document.getElementById("transactionVolume").textContent =
+      currency.format(summary.volume);
 
   } catch (error) {
     showError(error.message);
@@ -96,7 +101,7 @@ document.getElementById("transactionForm")
         document.getElementById("transactionModal")
       ).hide();
 
-      await loadDashboard(getCurrentAccount());
+      await loadDashboard();
 
     } catch (error) {
       showError(error.message);

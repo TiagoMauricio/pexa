@@ -1,19 +1,22 @@
-import { getCategoryById } from "./categories";
+import { getCategoryById } from "./categories.js";
 
 let timeChart;
 let categoryChart;
 
-export function renderCharts(transactions) {
+export async function renderCharts(transactions) {
   const byDate = {};
   const byCategory = {};
 
-  for (const transaction of transactions) {
-    const amount = Number(transaction.amount || 0);
-    const date = transaction.date || "Unknown";
-    const category = getCategoryById(transaction.category_id).name || "Other";
 
-    byDate[date] = (byDate[date] || 0) + amount;
-    byCategory[category] = (byCategory[category] || 0) + amount;
+  for (const transaction of transactions) {
+    const category = await getCategoryById(transaction.category_id);
+    if (category.is_expense) {
+      const amount = Number(transaction.amount || 0);
+      const date = transaction.date || "Unknown";
+
+      byDate[date] = (byDate[date] || 0) + amount;
+      byCategory[category.name] = (byCategory[category.name] || 0) + amount;
+    }
   }
 
   if (timeChart) timeChart.destroy();
