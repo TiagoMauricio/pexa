@@ -7,9 +7,13 @@ if (!isAuthenticated()) {
   // Fetch account name
   const userId = getCurrentUser()
   const userAccounts = await getUserAccouts(userId)
-  let currentAccount = setCurrentAccount(userAccounts[0]);
-  document.getElementById("accountName").textContent = currentAccount.name
-  document.getElementById("currencyCode").textContent = currentAccount.currency_code
+  if (length(userAccounts) > 0) {
+    let currentAccount = setCurrentAccount(userAccounts[0]);
+    document.getElementById("accountName").textContent = currentAccount.name
+    document.getElementById("currencyCode").textContent = currentAccount.currency_code
+  } else {
+    document.getElementById("accountName").textContent = "--"
+  }
   loadDashboard();
 }
 

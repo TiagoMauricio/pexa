@@ -76,3 +76,9 @@ canvas {
 .login-card .btn {
   border-radius: 8px;
 }
+
+#signUp {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
