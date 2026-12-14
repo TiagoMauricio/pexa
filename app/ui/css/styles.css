@@ -77,7 +77,13 @@ canvas {
   border-radius: 8px;
 }
 
-#signUp {
+.centeredText {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.centeredLink {
   display: flex;
   justify-content: center;
   align-items: center;
