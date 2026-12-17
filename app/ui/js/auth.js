@@ -29,6 +29,41 @@ export async function login(email, password) {
   return tokens;
 }
 
+export async function signup(email, password) {
+  const response = await fetch(`${BASE_URL}/api/auth/register`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({ email, password })
+  });
+
+  if (!response.ok) {
+    throw new Error(await readErrorMessage(response, "Unable to create account."));
+  }
+
+  return response.json();
+}
+
+async function readErrorMessage(response, fallback) {
+  try {
+    const data = await response.json();
+
+    if (typeof data?.message === "string") return data.message;
+
+    if (Array.isArray(data?.detail)) {
+      return data.detail
+        .map((item) => item.msg)
+        .filter(Boolean)
+        .join(" ") || fallback;
+    }
+
+    if (typeof data?.detail === "string") return data.detail;
+  } catch {}
+
+  return fallback;
+}
+
 export async function refreshSession() {
   const refreshToken = localStorage.getItem("refresh_token");
 
