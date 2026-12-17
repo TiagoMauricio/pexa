@@ -23,13 +23,35 @@ async function request(path, options = {}) {
   }
 
   if (!response.ok) {
-    const message = await response.text();
-    throw new Error(message || `API error: ${response.status}`);
+    throw new Error(await readErrorMessage(response));
   }
 
   if (response.status === 204) return null;
 
   return response.json();
+}
+
+async function readErrorMessage(response) {
+  const text = await response.text();
+
+  try {
+    const data = JSON.parse(text);
+
+    if (typeof data?.message === "string") return data.message;
+
+    if (Array.isArray(data?.detail)) {
+      const details = data.detail
+        .map((item) => item.msg)
+        .filter(Boolean)
+        .join(" ");
+
+      if (details) return details;
+    }
+
+    if (typeof data?.detail === "string") return data.detail;
+  } catch {}
+
+  return text || `API error: ${response.status}`;
 }
 
 export const api = {
