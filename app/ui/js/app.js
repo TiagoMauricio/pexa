@@ -1,5 +1,6 @@
 import { isAuthenticated, logout, getCurrentUser } from "./auth.js";
-import { getUserAccouts, getCurrentAccount, setCurrentAccount} from "./accounts.js";
+import { getUserAccouts, createAccount, getCurrentAccount, setCurrentAccount }
+  from "./accounts.js";
 
 if (!isAuthenticated()) {
   window.location.replace("/ui/login.html");
@@ -87,6 +88,55 @@ document.getElementById("refreshBtn")
 
 document.getElementById("logoutBtn")
   .addEventListener("click", logout);
+
+document.getElementById("accountForm")
+  .addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    const form = event.currentTarget;
+    const button = document.getElementById("createAccountButton");
+    const error = document.getElementById("accountError");
+
+    if (button.disabled) return;
+
+    error.textContent = "";
+    error.classList.add("d-none");
+    button.disabled = true;
+    button.textContent = "Creating...";
+
+    const data = new FormData(form);
+    const description = data.get("description").trim();
+
+    const payload = {
+      name: data.get("name").trim(),
+      currency_code: data.get("currency_code"),
+      description: description || null
+    };
+
+    try {
+      const account = await createAccount(payload);
+
+      setCurrentAccount(account);
+      form.reset();
+
+      showDashboard();
+      document.getElementById("accountName").textContent = account.name;
+      document.getElementById("currencyCode").textContent = account.currency_code;
+
+      bootstrap.Modal.getOrCreateInstance(
+        document.getElementById("accountModal")
+      ).hide();
+    } catch (err) {
+      error.textContent = err.message || "Unable to create account.";
+      error.classList.remove("d-none");
+      return;
+    } finally {
+      button.disabled = false;
+      button.textContent = "Create account";
+    }
+
+    await loadDashboard();
+  });
 
 // Fill categories
 renderFormCategories()

@@ -10,6 +10,7 @@ export async function renderFormCategories() {
   const categories = await getAllCategories();
 
   const select = document.getElementById("category");
+  select.replaceChildren();
   for (const cat of categories) {
     const option = document.createElement("option");
     option.value = cat.id

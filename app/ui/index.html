@@ -18,91 +18,162 @@
   </nav>
 
   <main class="container-fluid p-4">
-    <div class="d-flex justify-content-between align-items-center mb-4">
-      <div>
-        <h1 class="h3 mb-1" id="accountName"></h1>
-        <p class="text-muted mb-0" id="currencyCode"></p>
-      </div>
-      <button class="btn btn-primary" data-bs-toggle="modal"
-              data-bs-target="#transactionModal">
-        + Add transaction
+    <section id="emptyState" class="d-none text-center py-5">
+      <h1 class="h3 mb-2">No accounts yet</h1>
+      <p class="text-muted mb-4">
+        Create your first account to start tracking transactions.
+      </p>
+      <button type="button" class="btn btn-primary" data-bs-toggle="modal"
+              data-bs-target="#accountModal">
+        Create your first account
       </button>
+    </section>
+
+    <div id="dashboardContent" class="d-none">
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+          <h1 class="h3 mb-1" id="accountName"></h1>
+          <p class="text-muted mb-0" id="currencyCode"></p>
+        </div>
+        <button class="btn btn-primary" data-bs-toggle="modal"
+                data-bs-target="#transactionModal">
+          + Add transaction
+        </button>
+      </div>
+
+      <div id="errorMessage" class="alert alert-danger d-none"></div>
+
+      <section class="row g-3 mb-4">
+        <div class="col-md-4">
+          <div class="card dashboard-card">
+            <div class="card-body">
+              <p class="text-muted mb-1">Balance</p>
+              <h2 id="totalBalance">—</h2>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="card dashboard-card">
+            <div class="card-body">
+              <p class="text-muted mb-1">Income</p>
+              <h2 id="totalIncome">—</h2>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="card dashboard-card">
+            <div class="card-body">
+              <p class="text-muted mb-1">Transaction Volume</p>
+              <h2 id="transactionVolume">—</h2>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="row g-3 mb-4">
+        <div class="col-lg-7">
+          <div class="card">
+            <div class="card-body">
+              <h5>Transactions over time</h5>
+              <canvas id="transactionsChart"></canvas>
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-5">
+          <div class="card">
+            <div class="card-body">
+              <h5>Transactions by category</h5>
+              <canvas id="categoryChart"></canvas>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-body">
+          <div class="d-flex justify-content-between mb-3">
+            <h5>Recent transactions</h5>
+            <button id="refreshBtn" class="btn btn-outline-secondary btn-sm">
+              Refresh
+            </button>
+          </div>
+          <div class="table-responsive">
+            <table class="table table-hover align-middle">
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Description</th>
+                  <th>Category</th>
+                  <th class="text-end">Amount</th>
+                </tr>
+              </thead>
+              <tbody id="transactionsTable">
+                <tr><td colspan="4" class="text-muted">Loading…</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
     </div>
-
-    <div id="errorMessage" class="alert alert-danger d-none"></div>
-
-    <section class="row g-3 mb-4">
-      <div class="col-md-4">
-        <div class="card dashboard-card">
-          <div class="card-body">
-            <p class="text-muted mb-1">Balance</p>
-            <h2 id="totalBalance">—</h2>
-          </div>
-        </div>
-      </div>
-      <div class="col-md-4">
-        <div class="card dashboard-card">
-          <div class="card-body">
-            <p class="text-muted mb-1">Income</p>
-            <h2 id="totalIncome">—</h2>
-          </div>
-        </div>
-      </div>
-      <div class="col-md-4">
-        <div class="card dashboard-card">
-          <div class="card-body">
-            <p class="text-muted mb-1">Transaction Volume</p>
-            <h2 id="transactionVolume">—</h2>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="row g-3 mb-4">
-      <div class="col-lg-7">
-        <div class="card">
-          <div class="card-body">
-            <h5>Transactions over time</h5>
-            <canvas id="transactionsChart"></canvas>
-          </div>
-        </div>
-      </div>
-      <div class="col-lg-5">
-        <div class="card">
-          <div class="card-body">
-            <h5>Transactions by category</h5>
-            <canvas id="categoryChart"></canvas>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="card">
-      <div class="card-body">
-        <div class="d-flex justify-content-between mb-3">
-          <h5>Recent transactions</h5>
-          <button id="refreshBtn" class="btn btn-outline-secondary btn-sm">
-            Refresh
-          </button>
-        </div>
-        <div class="table-responsive">
-          <table class="table table-hover align-middle">
-            <thead>
-              <tr>
-                <th>Date</th>
-                <th>Description</th>
-                <th>Category</th>
-                <th class="text-end">Amount</th>
-              </tr>
-            </thead>
-            <tbody id="transactionsTable">
-              <tr><td colspan="4" class="text-muted">Loading…</td></tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </section>
   </main>
+
+  <div class="modal fade" id="accountModal" tabindex="-1"
+       aria-labelledby="accountModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+      <form id="accountForm" class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="accountModalLabel">Create account</h5>
+          <button type="button" class="btn-close"
+                  data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <div id="accountError" class="alert alert-danger d-none" role="alert"></div>
+
+          <label class="form-label" for="accountNameInput">Name</label>
+          <input id="accountNameInput" name="name" type="text"
+                 class="form-control mb-3" required maxlength="100">
+
+          <label class="form-label" for="accountCurrency">Currency</label>
+          <select id="accountCurrency" name="currency_code"
+                  class="form-select mb-3" required>
+            <option value="" selected disabled>Select a currency</option>
+            <option value="USD">USD — US Dollar</option>
+            <option value="EUR">EUR — Euro</option>
+            <option value="GBP">GBP — British Pound</option>
+            <option value="CAD">CAD — Canadian Dollar</option>
+            <option value="AUD">AUD — Australian Dollar</option>
+            <option value="JPY">JPY — Japanese Yen</option>
+            <option value="CHF">CHF — Swiss Franc</option>
+            <option value="CNY">CNY — Chinese Yuan</option>
+            <option value="INR">INR — Indian Rupee</option>
+            <option value="BRL">BRL — Brazilian Real</option>
+            <option value="MXN">MXN — Mexican Peso</option>
+            <option value="NZD">NZD — New Zealand Dollar</option>
+            <option value="SEK">SEK — Swedish Krona</option>
+            <option value="NOK">NOK — Norwegian Krone</option>
+            <option value="DKK">DKK — Danish Krone</option>
+            <option value="PLN">PLN — Polish Zloty</option>
+            <option value="CZK">CZK — Czech Koruna</option>
+            <option value="ZAR">ZAR — South African Rand</option>
+            <option value="SGD">SGD — Singapore Dollar</option>
+            <option value="HKD">HKD — Hong Kong Dollar</option>
+            <option value="KRW">KRW — South Korean Won</option>
+            <option value="TRY">TRY — Turkish Lira</option>
+          </select>
+
+          <label class="form-label" for="accountDescription">Description</label>
+          <textarea id="accountDescription" name="description"
+                    class="form-control" rows="2" maxlength="500"></textarea>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary"
+                  data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" id="createAccountButton"
+                  class="btn btn-primary">Create account</button>
+        </div>
+      </form>
+    </div>
+  </div>
 
   <div class="modal fade" id="transactionModal" tabindex="-1">
     <div class="modal-dialog">
