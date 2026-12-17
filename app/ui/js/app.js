@@ -4,17 +4,19 @@ import { getUserAccouts, getCurrentAccount, setCurrentAccount} from "./accounts.
 if (!isAuthenticated()) {
   window.location.replace("/ui/login.html");
 } else {
-  // Fetch account name
-  const userId = getCurrentUser()
-  const userAccounts = await getUserAccouts(userId)
-  if (length(userAccounts) > 0) {
-    let currentAccount = setCurrentAccount(userAccounts[0]);
-    document.getElementById("accountName").textContent = currentAccount.name
-    document.getElementById("currencyCode").textContent = currentAccount.currency_code
+  const userId = getCurrentUser();
+  const userAccounts = await getUserAccouts(userId);
+
+  if (Array.isArray(userAccounts) && userAccounts.length > 0) {
+    const currentAccount = setCurrentAccount(userAccounts[0]);
+    showDashboard();
+    document.getElementById("accountName").textContent = currentAccount.name;
+    document.getElementById("currencyCode").textContent = currentAccount.currency_code;
+    await loadDashboard();
   } else {
-    document.getElementById("accountName").textContent = "--"
+    showEmptyState();
+    document.getElementById("accountName").textContent = "--";
   }
-  loadDashboard();
 }
 
 
@@ -32,6 +34,16 @@ function showError(message) {
 
 function clearError() {
   document.getElementById("errorMessage").classList.add("d-none");
+}
+
+function showDashboard() {
+  document.getElementById("emptyState")?.classList.add("d-none");
+  document.getElementById("dashboardContent")?.classList.remove("d-none");
+}
+
+function showEmptyState() {
+  document.getElementById("dashboardContent")?.classList.add("d-none");
+  document.getElementById("emptyState")?.classList.remove("d-none");
 }
 
 async function loadDashboard() {
@@ -88,12 +100,19 @@ document.getElementById("transactionForm")
     const form = event.currentTarget;
     const data = new FormData(form);
 
+    const currentAccount = getCurrentAccount();
+
+    if (!currentAccount) {
+      showError("Create an account before adding a transaction.");
+      return;
+    }
+
     const transaction = {
       description: data.get("description"),
       amount: Number(data.get("amount")),
       category_id: data.get("category"),
       date: data.get("date"),
-      account_id: getCurrentAccount().id
+      account_id: currentAccount.id
     };
 
     try {
