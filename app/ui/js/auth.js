@@ -1,3 +1,5 @@
+import { api } from "./api.js";
+
 const BASE_URL = "";
 
 export function isAuthenticated() {
@@ -120,6 +122,10 @@ export async function logout() {
 
 export function getCurrentUser() {
   return parseJwt(localStorage.getItem("access_token")).sub;}
+
+export async function fetchCurrentUser() {
+  return api.get("/api/users/me");
+}
 
 function parseJwt (token) {
     var base64Url = token.split('.')[1];

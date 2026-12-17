@@ -6,12 +6,44 @@ export async function getAllCategories() {
   return Array.isArray(response) ? response : response.items ?? [];
 }
 
-export async function renderFormCategories() {
+let categoryRenderRequest = 0;
+
+function renderPlaceholder(select, text) {
+  select.replaceChildren();
+
+  const option = document.createElement("option");
+  option.value = "";
+  option.textContent = text;
+  option.disabled = true;
+  option.selected = true;
+  select.appendChild(option);
+}
+
+export async function renderFormCategories(mode) {
+  const requestId = ++categoryRenderRequest;
+  const select = document.getElementById("category");
+  renderPlaceholder(select, "Loading categories…");
+
   const categories = await getAllCategories();
 
-  const select = document.getElementById("category");
+  if (requestId !== categoryRenderRequest) return;
+
+  const filtered = mode
+    ? categories.filter(
+        (cat) => Boolean(cat.is_expense) === (mode === "expense")
+      )
+    : categories;
+
+  if (!filtered.length) {
+    renderPlaceholder(
+      select,
+      mode ? `No ${mode} categories available` : "No categories available"
+    );
+    return;
+  }
+
   select.replaceChildren();
-  for (const cat of categories) {
+  for (const cat of filtered) {
     const option = document.createElement("option");
     option.value = cat.id
     option.innerText = cat.name

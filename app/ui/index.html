@@ -12,9 +12,29 @@
 <body>
   <nav class="navbar navbar-dark bg-dark px-4">
     <a class="navbar-brand" href="#">PEXA</a>
-    <button id="logoutBtn" class="btn btn-outline-light btn-sm">
-      Logout
-    </button>
+    <div class="dropdown">
+      <button id="userMenuToggle" type="button"
+              class="btn btn-outline-light btn-sm dropdown-toggle"
+              data-bs-toggle="dropdown" aria-expanded="false">
+        <span id="userEmail" class="user-menu-email">Loading…</span>
+      </button>
+      <ul class="dropdown-menu dropdown-menu-end"
+          aria-labelledby="userMenuToggle">
+        <li>
+          <a class="dropdown-item disabled" href="#" aria-disabled="true"
+             tabindex="-1">
+            Manage Accounts
+            <span class="badge text-bg-secondary ms-1">Soon</span>
+          </a>
+        </li>
+        <li><hr class="dropdown-divider"></li>
+        <li>
+          <button type="button" id="logoutBtn" class="dropdown-item">
+            Logout
+          </button>
+        </li>
+      </ul>
+    </div>
   </nav>
 
   <main class="container-fluid p-4">
@@ -30,15 +50,23 @@
     </section>
 
     <div id="dashboardContent" class="d-none">
-      <div class="d-flex justify-content-between align-items-center mb-4">
+      <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
         <div>
           <h1 class="h3 mb-1" id="accountName"></h1>
           <p class="text-muted mb-0" id="currencyCode"></p>
         </div>
-        <button class="btn btn-primary" data-bs-toggle="modal"
-                data-bs-target="#transactionModal">
-          + Add transaction
-        </button>
+        <div class="d-flex flex-wrap gap-2">
+          <button type="button" class="btn btn-danger" data-bs-toggle="modal"
+                  data-bs-target="#transactionModal"
+                  data-transaction-mode="expense">
+            Add expense
+          </button>
+          <button type="button" class="btn btn-success" data-bs-toggle="modal"
+                  data-bs-target="#transactionModal"
+                  data-transaction-mode="income">
+            Add income
+          </button>
+        </div>
       </div>
 
       <div id="errorMessage" class="alert alert-danger d-none"></div>
@@ -175,11 +203,12 @@
     </div>
   </div>
 
-  <div class="modal fade" id="transactionModal" tabindex="-1">
+  <div class="modal fade" id="transactionModal" tabindex="-1"
+       aria-labelledby="transactionModalLabel">
     <div class="modal-dialog">
       <form id="transactionForm" class="modal-content">
         <div class="modal-header">
-          <h5 class="modal-title">Add transaction</h5>
+          <h5 class="modal-title" id="transactionModalLabel">Add transaction</h5>
           <button type="button" class="btn-close"
                   data-bs-dismiss="modal"></button>
         </div>

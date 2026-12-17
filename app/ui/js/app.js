@@ -1,4 +1,5 @@
-import { isAuthenticated, logout, getCurrentUser } from "./auth.js";
+import { isAuthenticated, logout, getCurrentUser, fetchCurrentUser }
+  from "./auth.js";
 import { getUserAccouts, createAccount, getCurrentAccount, setCurrentAccount }
   from "./accounts.js";
 
@@ -89,6 +90,20 @@ document.getElementById("refreshBtn")
 document.getElementById("logoutBtn")
   .addEventListener("click", logout);
 
+async function loadUserEmail() {
+  const element = document.getElementById("userEmail");
+  if (!element) return;
+
+  try {
+    const user = await fetchCurrentUser();
+    element.textContent = user?.email || "Account";
+  } catch {
+    element.textContent = "Account";
+  }
+}
+
+loadUserEmail();
+
 document.getElementById("accountForm")
   .addEventListener("submit", async (event) => {
     event.preventDefault();
@@ -138,8 +153,30 @@ document.getElementById("accountForm")
     await loadDashboard();
   });
 
+const transactionModal = document.getElementById("transactionModal");
+let transactionMode = "expense";
+
+transactionModal.addEventListener("show.bs.modal", (event) => {
+  const mode = event.relatedTarget?.dataset.transactionMode;
+
+  if (mode === "expense" || mode === "income") {
+    transactionMode = mode;
+  }
+
+  document.getElementById("transactionModalLabel").textContent =
+    transactionMode === "income" ? "Add income" : "Add expense";
+
+  renderFormCategories(transactionMode)
+    .catch((error) => showError(error.message));
+});
+
+transactionModal.addEventListener("hidden.bs.modal", () => {
+  document.getElementById("transactionForm").reset();
+  document.getElementById("date").value = new Date().toISOString().slice(0, 10);
+});
+
 // Fill categories
-renderFormCategories()
+renderFormCategories("expense")
 
 
 document.getElementById("transactionForm")
