@@ -1,8 +1,9 @@
 import { login, isAuthenticated } from "./auth.js";
+import { UI_ROOT } from "./constants.js";
 
 // Don't show login if a token is already present.
 if (isAuthenticated()) {
-  window.location.replace("/ui/");
+  window.location.replace(UI_ROOT);
 }
 
 const form = document.getElementById("loginForm");
@@ -21,7 +22,7 @@ form.addEventListener("submit", async (event) => {
 
   try {
     await login(email, password);
-    window.location.replace("/ui/");
+    window.location.replace(UI_ROOT);
   } catch (err) {
     error.textContent = err.message || "Unable to sign in.";
     error.classList.remove("d-none");

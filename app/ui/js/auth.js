@@ -1,4 +1,12 @@
-const BASE_URL = "";
+import { api, refreshAccessToken } from "./api.js";
+import {
+  BASE_URL,
+  AUTH_LOGIN_ENDPOINT,
+  AUTH_REGISTER_ENDPOINT,
+  AUTH_LOGOUT_ENDPOINT,
+  USERS_ENDPOINT,
+  LOGIN_PAGE
+} from "./constants.js";
 
 export function isAuthenticated() {
   const accessToken = localStorage.getItem("access_token");
@@ -11,7 +19,7 @@ export async function login(email, password) {
   body.set("username", email);
   body.set("password", password);
 
-  const response = await fetch(`${BASE_URL}/api/auth/login`, {
+  const response = await fetch(`${BASE_URL}${AUTH_LOGIN_ENDPOINT}`, {
     method: "POST",
     body
   });
@@ -30,7 +38,7 @@ export async function login(email, password) {
 }
 
 export async function signup(email, password) {
-  const response = await fetch(`${BASE_URL}/api/auth/register`, {
+  const response = await fetch(`${BASE_URL}${AUTH_REGISTER_ENDPOINT}`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json"
@@ -65,33 +73,12 @@ async function readErrorMessage(response, fallback) {
 }
 
 export async function refreshSession() {
-  const refreshToken = localStorage.getItem("refresh_token");
-
-  if (!refreshToken) {
-    throw new Error("No refresh token available");
-  }
-
-  const response = await fetch(`${BASE_URL}/api/auth/refresh`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json"
-    },
-    body: JSON.stringify({
-      refresh_token: refreshToken
-    })
-  });
-
-  if (!response.ok) {
+  try {
+    return await refreshAccessToken();
+  } catch {
     logout();
     throw new Error("Session expired");
   }
-
-  const tokens = await response.json();
-
-  localStorage.setItem("access_token", tokens.access_token);
-  localStorage.setItem("refresh_token", tokens.refresh_token);
-
-  return tokens;
 }
 
 export async function logout() {
@@ -104,7 +91,7 @@ export async function logout() {
         refresh_token: refreshToken
       });
 
-      await fetch(`${BASE_URL}/api/auth/logout?${params}`, {
+      await fetch(`${BASE_URL}${AUTH_LOGOUT_ENDPOINT}?${params}`, {
         method: "POST",
         headers: {
           Authorization: `Bearer ${accessToken}`
@@ -114,12 +101,16 @@ export async function logout() {
   } finally {
     localStorage.removeItem("access_token");
     localStorage.removeItem("refresh_token");
-    window.location.href = "/ui/login.html";
+    window.location.href = LOGIN_PAGE;
   }
 }
 
 export function getCurrentUser() {
   return parseJwt(localStorage.getItem("access_token")).sub;}
+
+export async function fetchCurrentUser() {
+  return api.get(`${USERS_ENDPOINT}/me`);
+}
 
 function parseJwt (token) {
     var base64Url = token.split('.')[1];

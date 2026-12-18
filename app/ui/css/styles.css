@@ -7,6 +7,15 @@ body {
   font-weight: 600;
 }
 
+.user-menu-email {
+  display: inline-block;
+  max-width: clamp(120px, 40vw, 220px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: bottom;
+}
+
 .dashboard-card {
   border: 0;
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
