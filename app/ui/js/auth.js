@@ -4,7 +4,7 @@ import {
   AUTH_LOGIN_ENDPOINT,
   AUTH_REGISTER_ENDPOINT,
   AUTH_LOGOUT_ENDPOINT,
-  CURRENT_USER_ENDPOINT,
+  USERS_ENDPOINT,
   LOGIN_PAGE
 } from "./constants.js";
 
@@ -109,7 +109,7 @@ export function getCurrentUser() {
   return parseJwt(localStorage.getItem("access_token")).sub;}
 
 export async function fetchCurrentUser() {
-  return api.get(CURRENT_USER_ENDPOINT);
+  return api.get(`${USERS_ENDPOINT}/me`);
 }
 
 function parseJwt (token) {
