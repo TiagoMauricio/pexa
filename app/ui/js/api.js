@@ -1,6 +1,79 @@
 const BASE_URL = ""; // Same origin as FastAPI. Example: "http://localhost:8000"
 
-async function request(path, options = {}) {
+const AUTH_PATHS = ["/api/auth/login", "/api/auth/register", "/api/auth/refresh"];
+
+let refreshPromise = null;
+let redirecting = false;
+
+function isAuthPath(path) {
+  const pathname = path.split("?")[0];
+  return AUTH_PATHS.some(
+    (authPath) => pathname === authPath || pathname.startsWith(`${authPath}/`)
+  );
+}
+
+function isAuthPage() {
+  const pathname = window.location.pathname;
+  return pathname.endsWith("/login.html") || pathname.endsWith("/signup.html");
+}
+
+async function performRefresh() {
+  const refreshToken = localStorage.getItem("refresh_token");
+
+  if (!refreshToken) {
+    throw new Error("No refresh token available");
+  }
+
+  const response = await fetch(`${BASE_URL}/api/auth/refresh`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+      refresh_token: refreshToken
+    })
+  });
+
+  if (!response.ok) {
+    throw new Error(await readErrorMessage(response));
+  }
+
+  const tokens = await response.json();
+
+  if (!tokens?.access_token || !tokens?.refresh_token) {
+    throw new Error("Invalid refresh response");
+  }
+
+  localStorage.setItem("access_token", tokens.access_token);
+  localStorage.setItem("refresh_token", tokens.refresh_token);
+
+  return tokens;
+}
+
+export function refreshAccessToken() {
+  if (!refreshPromise) {
+    refreshPromise = performRefresh().finally(() => {
+      refreshPromise = null;
+    });
+  }
+
+  return refreshPromise;
+}
+
+function expireSession() {
+  localStorage.removeItem("access_token");
+  localStorage.removeItem("refresh_token");
+
+  if (!redirecting && !isAuthPage()) {
+    redirecting = true;
+    window.location.replace("/ui/login.html");
+  }
+
+  // Callers stop here so the redirect does not surface as an uncaught rejection.
+  return new Promise(() => {});
+}
+
+async function request(path, options = {}, retried = false) {
   const token = localStorage.getItem("access_token");
 
   const headers = {
@@ -18,8 +91,21 @@ async function request(path, options = {}) {
   });
 
   if (response.status === 401) {
-    localStorage.removeItem("access_token");
-    throw new Error("Session expired. Please log in again.");
+    if (isAuthPath(path) || isAuthPage()) {
+      throw new Error(await readErrorMessage(response));
+    }
+
+    if (retried) {
+      return expireSession();
+    }
+
+    try {
+      await refreshAccessToken();
+    } catch {
+      return expireSession();
+    }
+
+    return request(path, options, true);
   }
 
   if (!response.ok) {

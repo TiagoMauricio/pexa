@@ -1,4 +1,4 @@
-import { api } from "./api.js";
+import { api, refreshAccessToken } from "./api.js";
 
 const BASE_URL = "";
 
@@ -67,33 +67,12 @@ async function readErrorMessage(response, fallback) {
 }
 
 export async function refreshSession() {
-  const refreshToken = localStorage.getItem("refresh_token");
-
-  if (!refreshToken) {
-    throw new Error("No refresh token available");
-  }
-
-  const response = await fetch(`${BASE_URL}/api/auth/refresh`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json"
-    },
-    body: JSON.stringify({
-      refresh_token: refreshToken
-    })
-  });
-
-  if (!response.ok) {
+  try {
+    return await refreshAccessToken();
+  } catch {
     logout();
     throw new Error("Session expired");
   }
-
-  const tokens = await response.json();
-
-  localStorage.setItem("access_token", tokens.access_token);
-  localStorage.setItem("refresh_token", tokens.refresh_token);
-
-  return tokens;
 }
 
 export async function logout() {
