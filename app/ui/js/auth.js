@@ -1,6 +1,12 @@
 import { api, refreshAccessToken } from "./api.js";
-
-const BASE_URL = "";
+import {
+  BASE_URL,
+  AUTH_LOGIN_ENDPOINT,
+  AUTH_REGISTER_ENDPOINT,
+  AUTH_LOGOUT_ENDPOINT,
+  CURRENT_USER_ENDPOINT,
+  LOGIN_PAGE
+} from "./constants.js";
 
 export function isAuthenticated() {
   const accessToken = localStorage.getItem("access_token");
@@ -13,7 +19,7 @@ export async function login(email, password) {
   body.set("username", email);
   body.set("password", password);
 
-  const response = await fetch(`${BASE_URL}/api/auth/login`, {
+  const response = await fetch(`${BASE_URL}${AUTH_LOGIN_ENDPOINT}`, {
     method: "POST",
     body
   });
@@ -32,7 +38,7 @@ export async function login(email, password) {
 }
 
 export async function signup(email, password) {
-  const response = await fetch(`${BASE_URL}/api/auth/register`, {
+  const response = await fetch(`${BASE_URL}${AUTH_REGISTER_ENDPOINT}`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json"
@@ -85,7 +91,7 @@ export async function logout() {
         refresh_token: refreshToken
       });
 
-      await fetch(`${BASE_URL}/api/auth/logout?${params}`, {
+      await fetch(`${BASE_URL}${AUTH_LOGOUT_ENDPOINT}?${params}`, {
         method: "POST",
         headers: {
           Authorization: `Bearer ${accessToken}`
@@ -95,7 +101,7 @@ export async function logout() {
   } finally {
     localStorage.removeItem("access_token");
     localStorage.removeItem("refresh_token");
-    window.location.href = "/ui/login.html";
+    window.location.href = LOGIN_PAGE;
   }
 }
 
@@ -103,7 +109,7 @@ export function getCurrentUser() {
   return parseJwt(localStorage.getItem("access_token")).sub;}
 
 export async function fetchCurrentUser() {
-  return api.get("/api/users/me");
+  return api.get(CURRENT_USER_ENDPOINT);
 }
 
 function parseJwt (token) {

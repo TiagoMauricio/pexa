@@ -2,9 +2,10 @@ import { isAuthenticated, logout, getCurrentUser, fetchCurrentUser }
   from "./auth.js";
 import { getUserAccouts, createAccount, getCurrentAccount, setCurrentAccount }
   from "./accounts.js";
+import { LOGIN_PAGE } from "./constants.js";
 
 if (!isAuthenticated()) {
-  window.location.replace("/ui/login.html");
+  window.location.replace(LOGIN_PAGE);
 } else {
   const userId = getCurrentUser();
   const userAccounts = await getUserAccouts(userId);

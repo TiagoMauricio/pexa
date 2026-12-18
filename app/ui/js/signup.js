@@ -1,7 +1,8 @@
 import { isAuthenticated, signup } from "./auth.js";
+import { LOGIN_PAGE, UI_ROOT } from "./constants.js";
 
 if (isAuthenticated()) {
-  window.location.replace("/ui/");
+  window.location.replace(UI_ROOT);
 }
 
 const form = document.getElementById("signupForm");
@@ -46,7 +47,7 @@ form.addEventListener("submit", async (event) => {
 
   try {
     await signup(email, password);
-    window.location.replace("/ui/login.html");
+    window.location.replace(LOGIN_PAGE);
   } catch (err) {
     showError(err.message || "Unable to create account.");
     setLoading(false);

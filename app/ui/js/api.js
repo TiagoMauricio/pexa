@@ -1,6 +1,13 @@
-const BASE_URL = ""; // Same origin as FastAPI. Example: "http://localhost:8000"
+import {
+  BASE_URL,
+  AUTH_LOGIN_ENDPOINT,
+  AUTH_REGISTER_ENDPOINT,
+  AUTH_REFRESH_ENDPOINT,
+  LOGIN_PAGE,
+  SIGNUP_PAGE
+} from "./constants.js";
 
-const AUTH_PATHS = ["/api/auth/login", "/api/auth/register", "/api/auth/refresh"];
+const AUTH_PATHS = [AUTH_LOGIN_ENDPOINT, AUTH_REGISTER_ENDPOINT, AUTH_REFRESH_ENDPOINT];
 
 let refreshPromise = null;
 let redirecting = false;
@@ -14,7 +21,7 @@ function isAuthPath(path) {
 
 function isAuthPage() {
   const pathname = window.location.pathname;
-  return pathname.endsWith("/login.html") || pathname.endsWith("/signup.html");
+  return pathname === LOGIN_PAGE || pathname === SIGNUP_PAGE;
 }
 
 async function performRefresh() {
@@ -24,7 +31,7 @@ async function performRefresh() {
     throw new Error("No refresh token available");
   }
 
-  const response = await fetch(`${BASE_URL}/api/auth/refresh`, {
+  const response = await fetch(`${BASE_URL}${AUTH_REFRESH_ENDPOINT}`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json"
@@ -66,7 +73,7 @@ function expireSession() {
 
   if (!redirecting && !isAuthPage()) {
     redirecting = true;
-    window.location.replace("/ui/login.html");
+    window.location.replace(LOGIN_PAGE);
   }
 
   // Callers stop here so the redirect does not surface as an uncaught rejection.
