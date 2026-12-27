@@ -2,13 +2,17 @@ from datetime import datetime, timezone, date as _date
 from sqlmodel import SQLModel, Field, Relationship
 
 
+def utcnow() -> datetime:
+    return datetime.now(timezone.utc)
+
+
 class User(SQLModel, table=True):
     id: int = Field(primary_key=True)
     email: str = Field(unique=True, index=True, nullable=False)
     password_hash: str = Field(nullable=False)
     name: str | None = None
-    created_at: datetime = Field(default_factory=datetime.now)
-    updated_at: datetime = Field(default_factory=datetime.now, sa_column_kwargs={"onupdate": datetime.now})
+    created_at: datetime = Field(default_factory=utcnow)
+    updated_at: datetime = Field(default_factory=utcnow, sa_column_kwargs={"onupdate": utcnow})
     is_active: bool = Field(default=True, sa_column_kwargs={"server_default": "1"})
     last_login: datetime | None = None
     last_activity: datetime | None = None
@@ -25,8 +29,8 @@ class Transaction(SQLModel, table=True):
     amount: float
     description: str | None = None
     date: _date
-    created_at: datetime = Field(default_factory=datetime.now)
-    updated_at: datetime = Field(default_factory=datetime.now)
+    created_at: datetime = Field(default_factory=utcnow)
+    updated_at: datetime = Field(default_factory=utcnow)
 
 
 class Category(SQLModel, table=True):
@@ -43,8 +47,8 @@ class Account(SQLModel, table=True):
     name: str = Field(index=True, nullable=False)
     currency_code: str = Field(foreign_key="currency.code", nullable=False)
     description: str | None = None
-    created_at: datetime = Field(default_factory=datetime.now)
-    updated_at: datetime = Field(default_factory=datetime.now)
+    created_at: datetime = Field(default_factory=utcnow)
+    updated_at: datetime = Field(default_factory=utcnow)
 
 
 class AccountMembership(SQLModel, table=True):
@@ -52,7 +56,7 @@ class AccountMembership(SQLModel, table=True):
     user_id: int = Field(foreign_key="user.id", primary_key=True)
     role: str = Field(default="member")
     is_owner: bool = Field(default=False)
-    joined_at: datetime = Field(default_factory=datetime.now)
+    joined_at: datetime = Field(default_factory=utcnow)
 
 
 class RefreshToken(SQLModel, table=True):
@@ -60,7 +64,7 @@ class RefreshToken(SQLModel, table=True):
     user_id: int = Field(foreign_key="user.id", nullable=False, index=True)
     token: str = Field(nullable=False, index=True)  # Hashed token
     expires_at: datetime = Field(nullable=False)
-    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    created_at: datetime = Field(default_factory=utcnow)
     revoked: bool = Field(default=False, sa_column_kwargs={"server_default": "0"})
 
     # Relationships
