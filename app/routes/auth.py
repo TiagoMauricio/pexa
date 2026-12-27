@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, status
@@ -66,7 +66,7 @@ async def login(
         raise err.AuthenticationException("Incorrect email or password")
 
     # Update last login timestamp
-    user.last_login = datetime.now()
+    user.last_login = datetime.now(timezone.utc)
     session.add(user)
     session.commit()
     session.refresh(user)

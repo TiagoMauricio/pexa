@@ -6,25 +6,25 @@ readme = "README.md"
 license = "MIT"
 requires-python = ">=3.13"
 dependencies = [
-    "alembic==1.18.3",
-    "argon2-cffi==25.1.0",
-    "email-validator==2.3.0",
-    "fastapi==0.128.0",
-    "pydantic==2.12.5",
-    "pydantic-settings==2.12.0",
-    "PyJWT==2.12.0",
-    "python-dotenv==1.2.2",
-    "python-multipart==0.0.27",
-    "SQLAlchemy==2.0.46",
-    "sqlmodel==0.0.32",
-    "uvicorn[standard]==0.40.0",
+    "alembic",
+    "argon2-cffi",
+    "email-validator",
+    "fastapi",
+    "pydantic",
+    "pydantic-settings",
+    "PyJWT",
+    "python-dotenv",
+    "python-multipart",
+    "SQLAlchemy",
+    "sqlmodel",
+    "uvicorn[standard]",
 ]
 
 [dependency-groups]
 dev = [
-    "black==26.1.0",
-    "httpx==0.28.1",
-    "pytest==9.0.3",
+    "black",
+    "httpx2",
+    "pytest",
 ]
 
 [tool.uv]
