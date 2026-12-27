@@ -8,9 +8,7 @@ class User(SQLModel, table=True):
     password_hash: str = Field(nullable=False)
     name: str | None = None
     created_at: datetime = Field(default_factory=datetime.now)
-    updated_at: datetime = Field(
-        default_factory=datetime.now, sa_column_kwargs={"onupdate": datetime.now}
-    )
+    updated_at: datetime = Field(default_factory=datetime.now, sa_column_kwargs={"onupdate": datetime.now})
     is_active: bool = Field(default=True, sa_column_kwargs={"server_default": "1"})
     last_login: datetime | None = None
     last_activity: datetime | None = None

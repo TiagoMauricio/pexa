@@ -16,17 +16,13 @@ from app.utils.messages import CATEGORY_NOT_FOUND
 router: APIRouter = APIRouter(tags=["categories"])
 
 
-@router.get(
-    path="", response_model=list[CategoryResponse], status_code=status.HTTP_200_OK
-)
+@router.get(path="", response_model=list[CategoryResponse], status_code=status.HTTP_200_OK)
 async def get_category_list(
     user: Annotated[User, Depends(get_current_user)],
     session: Session = Depends(get_session),
 ) -> Sequence[Category]:
     try:
-        categories: Sequence[Category] = cat_crud.get_user_accessible_categories(
-            user, session
-        )
+        categories: Sequence[Category] = cat_crud.get_user_accessible_categories(user, session)
         return categories
     except Exception as e:
         print(e)
@@ -49,9 +45,7 @@ async def get_category(
     return category
 
 
-@router.post(
-    path="", response_model=CategoryResponse, status_code=status.HTTP_201_CREATED
-)
+@router.post(path="", response_model=CategoryResponse, status_code=status.HTTP_201_CREATED)
 async def create_category(
     category_data: CategoryCreate,
     user: Annotated[User, Depends(get_current_user)],
@@ -75,9 +69,7 @@ async def update_category(
     user: Annotated[User, Depends(get_current_user)],
     session: Session = Depends(get_session),
 ) -> Category:
-    category: Category | None = cat_crud.update_category(
-        user, session, category_id, category_data
-    )
+    category: Category | None = cat_crud.update_category(user, session, category_id, category_data)
     if not category:
         raise err.EntityNotFoundException(CATEGORY_NOT_FOUND)
     return category

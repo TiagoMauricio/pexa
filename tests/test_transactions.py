@@ -8,9 +8,7 @@ from tests.conftest import Helpers
 API_URL = "/api/transactions"
 
 
-def test_get_create_transaction(
-    helpers: type[Helpers], client: TestClient, token: str, account: dict[str, str]
-):
+def test_get_create_transaction(helpers: type[Helpers], client: TestClient, token: str, account: dict[str, str]):
     """Find transaction by id"""
     headers: dict[str, str] = helpers.get_bearer_headers(token)
     response: Response = client.get(url=f"{API_URL}/1", headers=headers)
@@ -27,9 +25,7 @@ def test_get_create_transaction(
     assert response_create_data["date"] == payload["date"]
     assert response_create_data["description"] == payload["description"]
 
-    response_get: Response = client.get(
-        url=f"{API_URL}/{response_create_data["id"]}", headers=headers
-    )
+    response_get: Response = client.get(url=f"{API_URL}/{response_create_data["id"]}", headers=headers)
     response_get_data = response_get.json()
     assert response_get.status_code == 200
 
@@ -41,9 +37,7 @@ def test_get_create_transaction(
     assert response_get_data["description"] == payload["description"]
 
 
-def test_update_transaction(
-    helpers: type[Helpers], client: TestClient, token: str, account: dict[str, str]
-):
+def test_update_transaction(helpers: type[Helpers], client: TestClient, token: str, account: dict[str, str]):
     """Test update transaction description, category and value"""
 
     headers: dict[str, str] = helpers.get_bearer_headers(token)
@@ -83,9 +77,7 @@ def test_update_transaction(
     assert update_data_unknown["message"] == CATEGORY_NOT_FOUND
 
 
-def test_delete_transaction(
-    helpers: type[Helpers], client: TestClient, token: str, account: dict[str, str]
-):
+def test_delete_transaction(helpers: type[Helpers], client: TestClient, token: str, account: dict[str, str]):
 
     headers: dict[str, str] = helpers.get_bearer_headers(token)
     payload: dict[str, str | int] = helpers.transaction_payload()
@@ -94,12 +86,8 @@ def test_delete_transaction(
     assert response_create.status_code == 201
     assert response_create.json()["account_id"] == account["id"]
 
-    response_delete: Response = client.delete(
-        url=f"{API_URL}/{response_create.json()["id"]}", headers=headers
-    )
+    response_delete: Response = client.delete(url=f"{API_URL}/{response_create.json()["id"]}", headers=headers)
     assert response_delete.status_code == 204
 
-    response_get: Response = client.get(
-        url=f"{API_URL}/{response_create.json()["id"]}", headers=headers
-    )
+    response_get: Response = client.get(url=f"{API_URL}/{response_create.json()["id"]}", headers=headers)
     assert response_get.status_code == 404

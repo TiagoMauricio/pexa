@@ -32,12 +32,8 @@ def authenticate_user(email: str, password: str, session: Session):
     return user
 
 
-@router.post(
-    "/register", response_model=UserResponse, status_code=status.HTTP_201_CREATED
-)
-async def register_user(
-    user_data: UserCreate, session: Session = Depends(get_session)
-) -> UserResponse:
+@router.post("/register", response_model=UserResponse, status_code=status.HTTP_201_CREATED)
+async def register_user(user_data: UserCreate, session: Session = Depends(get_session)) -> UserResponse:
     """Register a new user."""
     # Check if user with this email already exists
     existing_user = user_crud.find_user_by_email(user_data.email, session)
@@ -76,13 +72,9 @@ async def login(
     session.refresh(user)
 
     access_token = create_access_token(user_id=user.id)
-    refresh_token = create_refresh_token(
-        data={"sub": user.id}, user_id=user.id, db=session
-    )
+    refresh_token = create_refresh_token(data={"sub": user.id}, user_id=user.id, db=session)
 
-    return Token(
-        access_token=access_token, refresh_token=refresh_token, token_type="bearer"
-    )
+    return Token(access_token=access_token, refresh_token=refresh_token, token_type="bearer")
 
 
 @router.post("/refresh", response_model=Token)
@@ -100,12 +92,8 @@ async def refresh_token(
         user = user_crud.find_user_by_id(user_id=user_id, session=session)
         revoke_refresh_token(token=token_data.refresh_token, db=session)
         access_token: str = create_access_token(user_id=user.id)
-        refresh_token: str = create_refresh_token(
-            data={"sub": user.id}, user_id=user.id, db=session
-        )
-        return Token(
-            access_token=access_token, refresh_token=refresh_token, token_type="bearer"
-        )
+        refresh_token: str = create_refresh_token(data={"sub": user.id}, user_id=user.id, db=session)
+        return Token(access_token=access_token, refresh_token=refresh_token, token_type="bearer")
     except Exception as exc:
         raise err.BadRequestException("Invalid refresh token") from exc
 

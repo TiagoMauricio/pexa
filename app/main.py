@@ -46,11 +46,7 @@ app.include_router(api_router, prefix="/api")
 
 # Add UI route
 
-app.mount(
-    path="/ui",
-    app=StaticFiles(directory="app/ui", html=True),
-    name="ui"
-)
+app.mount(path="/ui", app=StaticFiles(directory="app/ui", html=True), name="ui")
 
 
 # Exception Handlers

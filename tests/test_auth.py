@@ -77,15 +77,11 @@ def test_create_user_short_password(client: TestClient):
 def test_create_user_missing_required_fields(client: TestClient):
     """Test creating user with missing required fields fails"""
     # Missing email
-    response1 = client.post(
-        "/api/auth/register", json={"name": "Test User", "password": "password123"}
-    )
+    response1 = client.post("/api/auth/register", json={"name": "Test User", "password": "password123"})
     assert response1.status_code == 422
 
     # Missing password
-    response2 = client.post(
-        "/api/auth/register", json={"email": "test@example.com", "name": "Test User"}
-    )
+    response2 = client.post("/api/auth/register", json={"email": "test@example.com", "name": "Test User"})
     assert response2.status_code == 422
 
 

@@ -45,15 +45,13 @@ def verify_password(plain_password: str, hashed_password: str) -> bool:
 def create_access_token(user_id: int) -> str:
     """Create a new JWT access token"""
     expire = datetime.now(timezone.utc) + timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
-    to_encode = ({"sub": str(user_id), "exp": expire, "type": "access"})
+    to_encode = {"sub": str(user_id), "exp": expire, "type": "access"}
     return jwt.encode(to_encode, settings.secret_key, algorithm=ALGORITHM)
 
 
 def verify_token(token: str) -> dict[str, Any]:
     """Verify JWT access token and return its payload"""
-    credentials_exception = err.AuthenticationException(
-        "Could not validate credentials"
-    )
+    credentials_exception = err.AuthenticationException("Could not validate credentials")
 
     try:
         payload = jwt.decode(
@@ -78,9 +76,7 @@ def create_refresh_token(data: dict[str, Any], user_id: int, db: Session) -> str
     to_encode = data.copy()
     expire = datetime.now(timezone.utc) + timedelta(days=REFRESH_TOKEN_EXPIRE_DAYS)
     to_encode.update({"exp": expire, "type": "refresh"})
-    token = jwt.encode(
-        to_encode, settings.refresh_token_secret_key, algorithm=ALGORITHM
-    )
+    token = jwt.encode(to_encode, settings.refresh_token_secret_key, algorithm=ALGORITHM)
     db.add(RefreshToken(token=token, user_id=str(user_id), expires_at=expire))
     db.commit()
     return token

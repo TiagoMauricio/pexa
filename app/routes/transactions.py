@@ -30,9 +30,7 @@ async def get_transaction(
     session: Session = Depends(get_session),
 ) -> Transaction | None:
     try:
-        transaction: Transaction | None = t_crud.find_transaction_by_id(
-            transaction_id, session
-        )
+        transaction: Transaction | None = t_crud.find_transaction_by_id(transaction_id, session)
     except Exception as e:
         raise err.UnknownException("Something unexpected happened.") from e
 
@@ -45,17 +43,13 @@ async def get_transaction(
     return transaction
 
 
-@router.post(
-    "", response_model=TransactionResponse, status_code=status.HTTP_201_CREATED
-)
+@router.post("", response_model=TransactionResponse, status_code=status.HTTP_201_CREATED)
 async def create_transaction(
     transaction_data: BaseTransaction,
     user: Annotated[User, Depends(get_current_user)],
     session: Session = Depends(get_session),
 ) -> Transaction:
-    transaction: Transaction = t_crud.create_transaction(
-        transaction_data, user, session
-    )
+    transaction: Transaction = t_crud.create_transaction(transaction_data, user, session)
     return transaction
 
 
@@ -66,16 +60,12 @@ async def update_transaction(
     user: Annotated[User, Depends(get_current_user)],
     session: Session = Depends(get_session),
 ) -> Transaction | None:
-    transaction: Transaction | None = t_crud.find_transaction_by_id(
-        transaction_id, session
-    )
+    transaction: Transaction | None = t_crud.find_transaction_by_id(transaction_id, session)
     if not transaction:
         raise err.EntityNotFoundException("Transaction not found")
     if not acc_crud.user_has_account_access(user.id, transaction.account_id, session):
         raise err.EntityNotFoundException("User does not have acccess to account.")
-    updated_transaction: Transaction | None = t_crud.update_transaction(
-        transaction_id, transaction_data, user, session
-    )
+    updated_transaction: Transaction | None = t_crud.update_transaction(transaction_id, transaction_data, user, session)
     return updated_transaction
 
 
@@ -85,15 +75,11 @@ async def delete_transaction(
     user: Annotated[User, Depends(get_current_user)],
     session: Session = Depends(get_session),
 ) -> None:
-    transaction: Transaction | None = t_crud.find_transaction_by_id(
-        transaction_id, session
-    )
+    transaction: Transaction | None = t_crud.find_transaction_by_id(transaction_id, session)
     if not transaction:
         raise err.EntityNotFoundException("Transaction not found")
     if not acc_crud.user_has_account_access(user.id, transaction.account_id, session):
         raise err.NotPermittedException("User does not have acccess to account.")
     deleted_transaction: bool = t_crud.delete_transaction(transaction_id, session)
     if not deleted_transaction:
-        raise err.UnknownException(
-            "Something went wrong while trying to delete transaction."
-        )
+        raise err.UnknownException("Something went wrong while trying to delete transaction.")

@@ -45,9 +45,7 @@ async def get_account_by_id(
     return account
 
 
-@router.post(
-    path="", status_code=status.HTTP_201_CREATED, response_model=AccountResponse
-)
+@router.post(path="", status_code=status.HTTP_201_CREATED, response_model=AccountResponse)
 async def create_account_endpoint(
     account_data: AccountBase,
     user: Annotated[User, Depends(get_current_user)],
@@ -57,18 +55,14 @@ async def create_account_endpoint(
     return new_account
 
 
-@router.patch(
-    path="/{account_id}", status_code=status.HTTP_200_OK, response_model=AccountResponse
-)
+@router.patch(path="/{account_id}", status_code=status.HTTP_200_OK, response_model=AccountResponse)
 async def update_account(
     account_id: int,
     account_data: AccountUpdate,
     user: Annotated[User, Depends(get_current_user)],
     session: Session = Depends(get_session),
 ) -> Account | None:
-    account: Account | None = account_crud.update_account(
-        account_id, account_data, user, session
-    )
+    account: Account | None = account_crud.update_account(account_id, account_data, user, session)
     return account
 
 
@@ -140,7 +134,5 @@ async def get_account_transactions(
         raise err.BadRequestException(message=messages.REQUIRED_DATE_RANGE)
     start_date: datetime.date = from_date or date_utils.first_day_of_month()
     end_date: datetime.date = to_date or date_utils.last_day_of_month()
-    transactions: Sequence[Transaction] = account_crud.get_account_transactions(
-        user.id, account_id, start_date, end_date, session
-    )
+    transactions: Sequence[Transaction] = account_crud.get_account_transactions(user.id, account_id, start_date, end_date, session)
     return transactions

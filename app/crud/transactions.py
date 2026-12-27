@@ -13,18 +13,12 @@ def find_transaction_by_id(transaction_id: int, session: Session) -> Transaction
     return t
 
 
-def create_transaction(
-    transaction_data: BaseTransaction, user: User, session: Session
-) -> Transaction:
-    account: Account | None = acc_crud.get_account_by_id(
-        transaction_data.account_id, user, session
-    )
+def create_transaction(transaction_data: BaseTransaction, user: User, session: Session) -> Transaction:
+    account: Account | None = acc_crud.get_account_by_id(transaction_data.account_id, user, session)
     if not account:
         raise err.EntityNotFoundException("Account not found")
 
-    category: Category | None = cat_crud.get_category_by_id(
-        user, session, transaction_data.category_id
-    )
+    category: Category | None = cat_crud.get_category_by_id(user, session, transaction_data.category_id)
     if not category:
         raise err.EntityNotFoundException(CATEGORY_NOT_FOUND)
 
@@ -56,9 +50,7 @@ def update_transaction(
     update_data = transaction_data.model_dump(exclude_unset=True)
 
     if "category_id" in update_data:
-        category: Category | None = cat_crud.get_category_by_id(
-            user, session, update_data["category_id"]
-        )
+        category: Category | None = cat_crud.get_category_by_id(user, session, update_data["category_id"])
         if not category:
             raise err.BadRequestException("Please provide a valid Category")
 
