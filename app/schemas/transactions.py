@@ -32,7 +32,5 @@ class TransactionUpdate(BaseModel):
 class TransactionFilter(BaseModel):
     """Schema for filtering when fetching transaction list"""
 
-    from_: datetime.date = Field(
-        default_factory=date_utils.first_day_of_month, alias="from"
-    )
+    from_: datetime.date = Field(default_factory=date_utils.first_day_of_month, alias="from")
     to: datetime.date | None = Field(default_factory=date_utils.last_day_of_month)

@@ -14,20 +14,14 @@ class AccountBase(BaseModel):
         max_length=3,
         description="3-letter currency code (e.g., USD, EUR)",
     )
-    description: str | None = Field(
-        None, max_length=500, description="Optional account description"
-    )
+    description: str | None = Field(None, max_length=500, description="Optional account description")
 
 
 class AccountUpdate(BaseModel):
     """Schema for updating an account"""
 
-    currency_code: str | None = Field(
-        None, min_length=3, max_length=3, description="3-letter currency code"
-    )
-    description: str | None = Field(
-        None, max_length=500, description="Account description"
-    )
+    currency_code: str | None = Field(None, min_length=3, max_length=3, description="3-letter currency code")
+    description: str | None = Field(None, max_length=500, description="Account description")
 
 
 class Account(AccountBase):

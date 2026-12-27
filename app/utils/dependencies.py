@@ -6,6 +6,7 @@ from app.utils.security import oauth2_scheme, verify_token
 from app.models import User
 from app.utils.exceptions import exceptions as err
 
+
 def get_current_user(
     token: str = Depends(dependency=oauth2_scheme),
     session: Session = Depends(get_session),

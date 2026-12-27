@@ -60,9 +60,7 @@ def session_fixture():
         from app.models import Category
 
         for c in DEFAULT_CATEGORIES:
-            existing = session.exec(
-                select(Category).where(Category.name == c[0], Category.is_default)
-            ).first()
+            existing = session.exec(select(Category).where(Category.name == c[0], Category.is_default)).first()
 
             if not existing:
                 new_category = Category(name=c[0], is_default=True, is_expense=c[1])

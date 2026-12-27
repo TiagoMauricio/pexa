@@ -44,21 +44,24 @@ This is my first Open Source project that I am looking for contributions for and
 2. Install dependencies:
 
 ```sh
-make venv
 make install
 ```
+
+This uses [uv](https://docs.astral.sh/uv/) to create `.venv` and install the locked dependencies. You can also run `uv sync` directly.
 
 3. Run the Alembic migrations:
 
 ```sh
-alembic upgrade head
+uv run alembic upgrade head
 ```
 
 4. Run the app locally:
 
 ```sh
-uvicorn app.main:app --reload
+uv run uvicorn app.main:app --reload
 ```
+
+You can also activate the environment with `source .venv/bin/activate` and run `alembic`/`uvicorn` directly.
 
 5. Quickly setup a  user for manual testing
 
@@ -106,7 +109,7 @@ To run the test suite:
 make test
 ```
 
-This will execute all tests in the `tests/` directory using your current environment and database. For a clean test run, ensure your virtual environment is activated and dependencies are installed.
+This executes all tests in the `tests/` directory through uv using the locked dependencies. If you prefer, run `uv run pytest` directly (with `PYTHONPATH=.`).
 
 ## License
 

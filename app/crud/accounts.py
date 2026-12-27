@@ -25,9 +25,7 @@ def create_account(account: AccountBase, user: User, session: Session) -> Accoun
     user_accounts = get_accounts_by_user(user_id=user.id, session=session)
 
     if account.name in [acc.name for acc in user_accounts]:
-        raise err.BadRequestException(
-            f"You already have an account named: {account.name}"
-        )
+        raise err.BadRequestException(f"You already have an account named: {account.name}")
 
     new_account: Account = Account(
         name=account.name,
@@ -39,9 +37,7 @@ def create_account(account: AccountBase, user: User, session: Session) -> Accoun
     session.refresh(new_account)
 
     # Create membership record with owner role
-    membership = AccountMembership(
-        account_id=new_account.id, user_id=user.id, role="owner", is_owner=True
-    )
+    membership = AccountMembership(account_id=new_account.id, user_id=user.id, role="owner", is_owner=True)
     session.add(membership)
     session.commit()
 
@@ -60,18 +56,11 @@ def get_account_by_id(account_id: int, user: User, session: Session) -> Account 
 
 def get_accounts_by_user(user_id: int, session: Session) -> Sequence[Account]:
     """Get all accounts that a user has access to"""
-    query = (
-        select(Account)
-        .join(AccountMembership)
-        .where(AccountMembership.user_id == user_id)
-        .order_by(Account.created_at.desc())
-    )
+    query = select(Account).join(AccountMembership).where(AccountMembership.user_id == user_id).order_by(Account.created_at.desc())
     return session.exec(query).all()
 
 
-def get_accounts_by_user_with_owner(
-    user_id: int, session: Session
-) -> Sequence[tuple[Account, int]]:
+def get_accounts_by_user_with_owner(user_id: int, session: Session) -> Sequence[tuple[Account, int]]:
     """Get all accounts the user belongs to, with each account's owner user_id"""
     owner_membership = aliased(AccountMembership)
     query = (
@@ -89,18 +78,11 @@ def get_accounts_by_user_with_owner(
 
 def get_user_owned_accounts(user_id: int, session: Session) -> Sequence[Account]:
     """Get all accounts owned by a user"""
-    query = (
-        select(Account)
-        .join(AccountMembership)
-        .where(AccountMembership.user_id == user_id, AccountMembership.is_owner)
-        .order_by(Account.created_at.desc())
-    )
+    query = select(Account).join(AccountMembership).where(AccountMembership.user_id == user_id, AccountMembership.is_owner).order_by(Account.created_at.desc())
     return session.exec(query).all()
 
 
-def update_account(
-    account_id: int, account_data: AccountUpdate, user: User, session: Session
-) -> Account | None:
+def update_account(account_id: int, account_data: AccountUpdate, user: User, session: Session) -> Account | None:
     """Update account details"""
     account = session.get(Account, account_id)
     if not account:
@@ -126,9 +108,7 @@ def delete_account(account_id: int, session: Session) -> bool:
         return False
 
     # Delete all memberships first
-    membership_query = select(AccountMembership).where(
-        AccountMembership.account_id == account_id
-    )
+    membership_query = select(AccountMembership).where(AccountMembership.account_id == account_id)
     memberships = session.exec(membership_query).all()
     for membership in memberships:
         session.delete(membership)
@@ -139,9 +119,7 @@ def delete_account(account_id: int, session: Session) -> bool:
     return True
 
 
-def get_membership(
-    account_id: int, user_id: int, session: Session
-) -> AccountMembership | None:
+def get_membership(account_id: int, user_id: int, session: Session) -> AccountMembership | None:
     """Get a specific account membership"""
     return session.exec(
         select(AccountMembership).where(
@@ -151,9 +129,7 @@ def get_membership(
     ).first()
 
 
-def add_user_to_account(
-    account_id: int, user_id: int, session: Session
-) -> AccountMembership:
+def add_user_to_account(account_id: int, user_id: int, session: Session) -> AccountMembership:
     """Add a user to an account as a member"""
     if get_membership(account_id, user_id, session):
         raise err.DuplicateEntityException(utils_msg.MEMBERSHIP_ALREADY_EXISTS)
@@ -179,11 +155,7 @@ def remove_user_from_account(account_id: int, user_id: int, session: Session) ->
 
 def get_member_count(account_id: int, session: Session) -> int:
     """Get the number of members in an account"""
-    query = (
-        select(func.count())
-        .select_from(AccountMembership)
-        .where(AccountMembership.account_id == account_id)
-    )
+    query = select(func.count()).select_from(AccountMembership).where(AccountMembership.account_id == account_id)
     return session.exec(query).one()
 
 
@@ -239,9 +211,7 @@ def get_account_member(account_id: int, user_id: int, session: Session) -> dict 
 
 def user_has_account_access(user_id: int, account_id: int, session: Session) -> bool:
     """Check if a user has access to an account"""
-    query = select(AccountMembership).where(
-        AccountMembership.user_id == user_id, AccountMembership.account_id == account_id
-    )
+    query = select(AccountMembership).where(AccountMembership.user_id == user_id, AccountMembership.account_id == account_id)
     return session.exec(query).first() is not None
 
 
@@ -266,11 +236,7 @@ def get_account_transactions(
     if not user_has_account_access(user_id, account_id, session):
         raise err.NotPermittedException(message=utils_msg.USER_HAS_NO_ACCOUNT_ACCESS)
 
-    statement: SelectOfScalar[Transaction] = (
-        select(Transaction)
-        .where(Transaction.date >= from_date)
-        .where(Transaction.date <= to_date)
-    )
+    statement: SelectOfScalar[Transaction] = select(Transaction).where(Transaction.date >= from_date).where(Transaction.date <= to_date)
 
     results: Sequence[Transaction] = session.exec(statement).all()
     return results

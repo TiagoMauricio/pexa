@@ -9,35 +9,25 @@ from app.utils.exceptions import exceptions as err
 from app.utils.messages import CATEGORY_NOT_FOUND
 
 
-def _user_category_exists(
-    user: User, session: Session, category_data: CategoryCreate
-) -> Category | None:
-    existing_category_query = select(Category).where(
-        (Category.user_id == user.id), (Category.name == category_data.name)
-    )
+def _user_category_exists(user: User, session: Session, category_data: CategoryCreate) -> Category | None:
+    existing_category_query = select(Category).where((Category.user_id == user.id), (Category.name == category_data.name))
     existing_category: Category | None = session.exec(existing_category_query).first()
     return existing_category
 
 
 def get_user_accessible_categories(user: User, session: Session) -> Sequence[Category]:
-    categories_query: SelectOfScalar[Category] = select(Category).where(
-        (Category.user_id == user.id) | (Category.is_default)
-    )
+    categories_query: SelectOfScalar[Category] = select(Category).where((Category.user_id == user.id) | (Category.is_default))
     categories: Sequence[Category] = session.exec(categories_query).all()
     return categories
 
 
-def get_category_by_id(
-    user: User, session: Session, category_id: int
-) -> Category | None:
+def get_category_by_id(user: User, session: Session, category_id: int) -> Category | None:
     try:
         category: Category | None = session.get(Category, category_id)
         if not category:
             raise err.EntityNotFoundException(CATEGORY_NOT_FOUND)
         if category.user_id and category.user_id != user.id:
-            raise err.NotPermittedException(
-                f"User {user.id} tried to access Category {category_id}"
-            )
+            raise err.NotPermittedException(f"User {user.id} tried to access Category {category_id}")
         return category
     except err.NotPermittedException as e:
         # return this instead so user doesn't know
@@ -46,17 +36,11 @@ def get_category_by_id(
         return None
 
 
-def create_category(
-    user: User, session: Session, category_data: CategoryCreate
-) -> Category:
-    existing_category: Category | None = _user_category_exists(
-        user, session, category_data
-    )
+def create_category(user: User, session: Session, category_data: CategoryCreate) -> Category:
+    existing_category: Category | None = _user_category_exists(user, session, category_data)
 
     if existing_category:
-        raise err.DuplicateEntityException(
-            f"Category {category_data.name} already exists"
-        )
+        raise err.DuplicateEntityException(f"Category {category_data.name} already exists")
 
     new_category = Category(
         name=category_data.name,
@@ -72,26 +56,18 @@ def create_category(
     return new_category
 
 
-def update_category(
-    user: User, session: Session, category_id: int, category_data: CategoryCreate
-) -> Category | None:
+def update_category(user: User, session: Session, category_id: int, category_data: CategoryCreate) -> Category | None:
     try:
         category: Category | None = session.get(Category, category_id)
         if not category:
             raise err.EntityNotFoundException(CATEGORY_NOT_FOUND)
         if category.user_id != user.id or category.is_default:
-            raise err.NotPermittedException(
-                f"User {user.id} tried to update Category {category_id}"
-            )
+            raise err.NotPermittedException(f"User {user.id} tried to update Category {category_id}")
 
-        existing_category: Category | None = _user_category_exists(
-            user, session, category_data
-        )
+        existing_category: Category | None = _user_category_exists(user, session, category_data)
 
         if existing_category:
-            raise err.DuplicateEntityException(
-                f"Category {category_data.name} already exists"
-            )
+            raise err.DuplicateEntityException(f"Category {category_data.name} already exists")
         update_data = category_data.model_dump(exclude_unset=True)
         for field, value in update_data.items():
             setattr(category, field, value)

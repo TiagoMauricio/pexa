@@ -6,9 +6,7 @@ from sqlmodel import Session, SQLModel, create_engine, select
 from app.config import settings
 from app.models import Category
 
-connect_args = (
-    {"check_same_thread": False} if settings.database_url.startswith("sqlite") else {}
-)
+connect_args = {"check_same_thread": False} if settings.database_url.startswith("sqlite") else {}
 DATABASE_URL = settings.database_url
 
 DEFAULT_CATEGORIES = [
@@ -29,9 +27,7 @@ def create_db_and_tables():
         print("Checking database for Categories...")
         for c in DEFAULT_CATEGORIES:
             print("Checking: ", c)
-            statement = select(Category).where(
-                Category.name == c[0], Category.is_default
-            )
+            statement = select(Category).where(Category.name == c[0], Category.is_default)
             existing = session.exec(statement).first()
 
             if not existing:

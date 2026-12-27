@@ -6,9 +6,7 @@ from tests.conftest import Helpers
 API_URL = "/api/categories"
 
 
-def test_get_category_list_success(
-    helpers: type[Helpers], client: TestClient, token: str
-):
+def test_get_category_list_success(helpers: type[Helpers], client: TestClient, token: str):
     """Test get list of categories"""
     headers: dict[str, str] = helpers.get_bearer_headers(token)
 
@@ -50,9 +48,7 @@ def test_get_category_success(helpers: type[Helpers], client: TestClient, token:
     assert create_response.status_code == 201
     created_category = create_response.json()
 
-    response: Response = client.get(
-        url=f"{API_URL}/{created_category['id']}", headers=headers
-    )
+    response: Response = client.get(url=f"{API_URL}/{created_category['id']}", headers=headers)
     assert response.status_code == 200
 
     category = response.json()
@@ -62,9 +58,7 @@ def test_get_category_success(helpers: type[Helpers], client: TestClient, token:
     assert category["description"] == payload["description"]
 
 
-def test_get_default_category_success(
-    helpers: type[Helpers], client: TestClient, token: str
-):
+def test_get_default_category_success(helpers: type[Helpers], client: TestClient, token: str):
     """Test get default category"""
     # TODO:  unsure how to test this
     pass
@@ -82,9 +76,7 @@ def test_get_category_unauthenticated(client: TestClient):
     assert response.status_code == 401
 
 
-def test_create_category_success(
-    helpers: type[Helpers], client: TestClient, token: str
-):
+def test_create_category_success(helpers: type[Helpers], client: TestClient, token: str):
     """Test create category"""
     headers: dict[str, str] = helpers.get_bearer_headers(token)
     payload = helpers.category_payload()
@@ -101,9 +93,7 @@ def test_create_category_success(
     assert category["user_id"] == 1
 
 
-def test_create_category_missing_fields(
-    helpers: type[Helpers], client: TestClient, token: str
-):
+def test_create_category_missing_fields(helpers: type[Helpers], client: TestClient, token: str):
     """Test bad post payload"""
     headers: dict[str, str] = helpers.get_bearer_headers(token)
 
@@ -116,9 +106,7 @@ def test_create_category_missing_fields(
     assert response.status_code == 422
 
 
-def test_create_category_duplicate_name(
-    helpers: type[Helpers], client: TestClient, token: str
-):
+def test_create_category_duplicate_name(helpers: type[Helpers], client: TestClient, token: str):
     """Test duplicate category name"""
     headers: dict[str, str] = helpers.get_bearer_headers(token)
     payload = helpers.category_payload()
@@ -138,9 +126,7 @@ def test_create_category_unauthenticated(client: TestClient):
     assert response.status_code == 401
 
 
-def test_update_category_success(
-    helpers: type[Helpers], client: TestClient, token: str
-):
+def test_update_category_success(helpers: type[Helpers], client: TestClient, token: str):
     """Test update category"""
     headers: dict[str, str] = helpers.get_bearer_headers(token)
 
@@ -156,9 +142,7 @@ def test_update_category_success(
         "description": "Updated description",
     }
 
-    response: Response = client.patch(
-        url=f"{API_URL}/{created_category['id']}", headers=headers, json=update_payload
-    )
+    response: Response = client.patch(url=f"{API_URL}/{created_category['id']}", headers=headers, json=update_payload)
     assert response.status_code == 200
 
     updated_category = response.json()
@@ -168,21 +152,15 @@ def test_update_category_success(
     assert updated_category["description"] == update_payload["description"]
 
 
-def test_update_category_not_found(
-    helpers: type[Helpers], client: TestClient, token: str
-):
+def test_update_category_not_found(helpers: type[Helpers], client: TestClient, token: str):
     headers: dict[str, str] = helpers.get_bearer_headers(token)
     payload = helpers.category_payload()
 
-    response: Response = client.patch(
-        url=f"{API_URL}/99999", headers=headers, json=payload
-    )
+    response: Response = client.patch(url=f"{API_URL}/99999", headers=headers, json=payload)
     assert response.status_code == 404
 
 
-def test_update_default_category_forbidden(
-    helpers: type[Helpers], client: TestClient, token: str
-):
+def test_update_default_category_forbidden(helpers: type[Helpers], client: TestClient, token: str):
     """Test that default categories cannot be updated"""
     # TODO: not sure how to do this
     pass
@@ -194,9 +172,7 @@ def test_update_category_unauthenticated(client: TestClient):
     assert response.status_code == 401
 
 
-def test_delete_category_success(
-    helpers: type[Helpers], client: TestClient, token: str
-):
+def test_delete_category_success(helpers: type[Helpers], client: TestClient, token: str):
     headers: dict[str, str] = helpers.get_bearer_headers(token)
 
     payload = helpers.category_payload()
@@ -205,28 +181,20 @@ def test_delete_category_success(
     assert create_response.status_code == 201
     created_category = create_response.json()
 
-    response: Response = client.delete(
-        url=f"{API_URL}/{created_category['id']}", headers=headers
-    )
+    response: Response = client.delete(url=f"{API_URL}/{created_category['id']}", headers=headers)
     assert response.status_code == 204
 
-    get_response: Response = client.get(
-        url=f"{API_URL}/{created_category['id']}", headers=headers
-    )
+    get_response: Response = client.get(url=f"{API_URL}/{created_category['id']}", headers=headers)
     assert get_response.status_code == 404
 
 
-def test_delete_category_not_found(
-    helpers: type[Helpers], client: TestClient, token: str
-):
+def test_delete_category_not_found(helpers: type[Helpers], client: TestClient, token: str):
     headers: dict[str, str] = helpers.get_bearer_headers(token)
     response: Response = client.delete(url=f"{API_URL}/99999", headers=headers)
     assert response.status_code == 404
 
 
-def test_delete_default_category_forbidden(
-    helpers: type[Helpers], client: TestClient, token: str
-):
+def test_delete_default_category_forbidden(helpers: type[Helpers], client: TestClient, token: str):
     """Test that default categories cannot be deleted"""
     # TODO: not sure how to do this
     pass

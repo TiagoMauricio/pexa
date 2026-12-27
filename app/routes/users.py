@@ -45,6 +45,7 @@ async def deactivate_me(
     """Deactivate current user account"""
     user_crud.deactivate_user(user, session)
 
+
 @router.get(path="", response_model=list[UserResponse])
 async def get_all_users(
     user: Annotated[User, Depends(get_current_user)],

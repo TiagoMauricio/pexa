@@ -49,9 +49,7 @@ def test_update_account(helpers, client: TestClient, token):
 
     # update account
     payload_update = {"currency_code": "USD", "description": "Changed description"}
-    response_update = client.patch(
-        url="/api/accounts/1", headers=headers, json=payload_update
-    )
+    response_update = client.patch(url="/api/accounts/1", headers=headers, json=payload_update)
     assert response_update.status_code == 200
     assert response_update.json()["description"] == payload_update["description"]
     assert response_update.json()["currency_code"] == payload_update["currency_code"]

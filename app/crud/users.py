@@ -5,6 +5,7 @@ from app.models import User
 from app.schemas.users import UserCreate, UserUpdate
 from app.utils.security import hash_password
 
+
 def find_user_by_email(email: str, session: Session) -> User | None:
     database_query = select(User).where(User.email == email, User.is_active)
     user = session.exec(database_query).first()
@@ -16,9 +17,7 @@ def find_user_by_id(user_id: int, session: Session) -> User | None:
 
 
 def create_user(user: UserCreate, session: Session) -> User:
-    new_user = User(
-        email=user.email, name=user.name, password_hash=hash_password(user.password)
-    )
+    new_user = User(email=user.email, name=user.name, password_hash=hash_password(user.password))
     session.add(new_user)
     session.commit()
     session.refresh(new_user)

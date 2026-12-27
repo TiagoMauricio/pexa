@@ -1,4 +1,3 @@
-PYTHON=python3
 IMAGE_NAME=pexa
 IMAGE_TAG=latest
 
@@ -6,31 +5,23 @@ IMAGE_TAG=latest
 
 # Run tests
 test:
-	PYTHONPATH=. $(PYTHON) -m pytest $(TEST) -v
+	PYTHONPATH=. uv run pytest $(TEST) -v
 
-# Install production dependencies
+# Install dependencies and create .venv
 install:
-	$(PYTHON) -m pip install pip --upgrade
-	$(PYTHON) -m pip install -r requirements.txt
+	uv sync --locked
 
 # Format code with Black
 format:
-	$(PYTHON) -m black app/ tests/
+	uv run black app/ tests/
 
 # Check code formatting
 lint:
-	$(PYTHON) -m black --check app/ tests/
+	uv run black --check app/ tests/
 
-# Create virtual environment if it doesn't exist
+# Create/sync the uv virtual environment
 venv:
-	@if [ ! -d "env" ]; then \
-		echo "Creating virtual environment..."; \
-		$(PYTHON) -m venv env; \
-		echo "Virtual environment created at ./env"; \
-		echo "Activate it with: source env/bin/activate"; \
-	else \
-		echo "Virtual environment already exists at ./env"; \
-	fi
+	uv sync
 
 # Clean up cache files
 clean:
@@ -74,10 +65,10 @@ db-init:
 help:
 	@echo "Available commands:"
 	@echo "  test        - Run tests"
-	@echo "  install     - Install production dependencies"
+	@echo "  install     - Install dependencies and create .venv with uv"
 	@echo "  format      - Format code with Black"
 	@echo "  lint        - Check code formatting"
-	@echo "  venv        - Create virtual environment if it doesn't exist"
+	@echo "  venv        - Create/sync the uv virtual environment"
 	@echo "  clean       - Clean up cache files"
 	@echo "  help        - Show this help message"
 	@echo "  db-init     - Setup user for manual testing (NOTE: needs api running)"
