@@ -61,6 +61,7 @@ class AccountWithOwner(Account):
     """Schema for account response with owner info"""
 
     owner: int  # user_id of the account owner
+    member_count: int  # number of members in the account
 
 
 class AccountWithMembers(Account):

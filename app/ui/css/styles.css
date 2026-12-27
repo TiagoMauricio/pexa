@@ -27,7 +27,8 @@ body {
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
 }
 
-.card h5 {
+.card h5,
+.card .h5 {
   font-size: 1rem;
   font-weight: 600;
   margin-bottom: 1.25rem;
