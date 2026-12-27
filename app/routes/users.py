@@ -67,4 +67,11 @@ async def get_user_accounts(
     if not user_id == user.id:
         raise err.NotPermittedException(message=messages.RESOURCE_ACCESS_DENIED)
     rows = acc_crud.get_accounts_by_user_with_owner(user_id=user_id, session=session)
-    return [{"owner": owner_id, **acc.model_dump()} for acc, owner_id in rows]
+    return [
+        {
+            "owner": owner_id,
+            "member_count": acc_crud.get_member_count(acc.id, session),
+            **acc.model_dump(),
+        }
+        for acc, owner_id in rows
+    ]

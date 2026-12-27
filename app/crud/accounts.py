@@ -1,6 +1,7 @@
 import datetime
 from collections.abc import Sequence
 
+from sqlalchemy import func
 from sqlalchemy.orm import aliased
 from sqlmodel import Session, select
 from sqlmodel.sql.expression import SelectOfScalar
@@ -174,6 +175,16 @@ def remove_user_from_account(account_id: int, user_id: int, session: Session) ->
 
     session.delete(membership)
     session.commit()
+
+
+def get_member_count(account_id: int, session: Session) -> int:
+    """Get the number of members in an account"""
+    query = (
+        select(func.count())
+        .select_from(AccountMembership)
+        .where(AccountMembership.account_id == account_id)
+    )
+    return session.exec(query).one()
 
 
 def get_account_members(account_id: int, session: Session) -> list[dict]:

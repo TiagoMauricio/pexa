@@ -1,14 +1,20 @@
-import { isAuthenticated, logout, getCurrentUser, fetchCurrentUser }
+import { isAuthenticated, logout, getCurrentUser }
   from "./auth.js";
-import { getUserAccouts, createAccount, getCurrentAccount, setCurrentAccount }
+import { getUserAccounts, createAccount, getCurrentAccount, setCurrentAccount }
   from "./accounts.js";
-import { LOGIN_PAGE } from "./constants.js";
+import { ACCOUNTS_PAGE, LOGIN_PAGE } from "./constants.js";
+import { loadUserEmail } from "./ui.js";
+
+const manageAccountsLink = document.getElementById("manageAccountsLink");
+if (manageAccountsLink) {
+  manageAccountsLink.href = ACCOUNTS_PAGE;
+}
 
 if (!isAuthenticated()) {
   window.location.replace(LOGIN_PAGE);
 } else {
   const userId = getCurrentUser();
-  const userAccounts = await getUserAccouts(userId);
+  const userAccounts = await getUserAccounts(userId);
 
   if (Array.isArray(userAccounts) && userAccounts.length > 0) {
     const currentAccount = setCurrentAccount(userAccounts[0]);
@@ -90,18 +96,6 @@ document.getElementById("refreshBtn")
 
 document.getElementById("logoutBtn")
   .addEventListener("click", logout);
-
-async function loadUserEmail() {
-  const element = document.getElementById("userEmail");
-  if (!element) return;
-
-  try {
-    const user = await fetchCurrentUser();
-    element.textContent = user?.email || "Account";
-  } catch {
-    element.textContent = "Account";
-  }
-}
 
 loadUserEmail();
 
