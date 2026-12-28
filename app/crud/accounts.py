@@ -236,7 +236,9 @@ def get_account_transactions(
     if not user_has_account_access(user_id, account_id, session):
         raise err.NotPermittedException(message=utils_msg.USER_HAS_NO_ACCOUNT_ACCESS)
 
-    statement: SelectOfScalar[Transaction] = select(Transaction).where(Transaction.date >= from_date).where(Transaction.date <= to_date)
+    statement: SelectOfScalar[Transaction] = (
+        select(Transaction).where(Transaction.account_id == account_id).where(Transaction.date >= from_date).where(Transaction.date <= to_date)
+    )
 
     results: Sequence[Transaction] = session.exec(statement).all()
     return results
