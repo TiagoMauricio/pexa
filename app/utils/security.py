@@ -1,3 +1,4 @@
+import uuid
 from datetime import datetime, timedelta, timezone
 from typing import Any
 
@@ -75,7 +76,7 @@ def create_refresh_token(data: dict[str, Any], user_id: int, db: Session) -> str
     """Create a new JWT refresh token"""
     to_encode = data.copy()
     expire = datetime.now(timezone.utc) + timedelta(days=REFRESH_TOKEN_EXPIRE_DAYS)
-    to_encode.update({"exp": expire, "type": "refresh"})
+    to_encode.update({"exp": expire, "type": "refresh", "jti": uuid.uuid4().hex})
     token = jwt.encode(to_encode, settings.refresh_token_secret_key, algorithm=ALGORITHM)
     db.add(RefreshToken(token=token, user_id=str(user_id), expires_at=expire))
     db.commit()
@@ -97,6 +98,10 @@ def verify_refresh_token(token: str, db: Session) -> dict[str, Any]:
         )
 
         if payload.get("type") != "refresh":
+            raise credentials_exception
+
+        stored_token = db.exec(select(RefreshToken).where(RefreshToken.token == token)).first()
+        if not stored_token or stored_token.revoked:
             raise credentials_exception
 
         return payload

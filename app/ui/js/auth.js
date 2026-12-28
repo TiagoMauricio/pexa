@@ -87,15 +87,15 @@ export async function logout() {
 
   try {
     if (refreshToken && accessToken) {
-      const params = new URLSearchParams({
-        refresh_token: refreshToken
-      });
-
-      await fetch(`${BASE_URL}${AUTH_LOGOUT_ENDPOINT}?${params}`, {
+      await fetch(`${BASE_URL}${AUTH_LOGOUT_ENDPOINT}`, {
         method: "POST",
         headers: {
+          "Content-Type": "application/json",
           Authorization: `Bearer ${accessToken}`
-        }
+        },
+        body: JSON.stringify({
+          refresh_token: refreshToken
+        })
       });
     }
   } finally {
