@@ -72,7 +72,7 @@ async def login(
     session.refresh(user)
 
     access_token = create_access_token(user_id=user.id)
-    refresh_token = create_refresh_token(data={"sub": user.id}, user_id=user.id, db=session)
+    refresh_token = create_refresh_token(data={"sub": str(user.id)}, user_id=user.id, db=session)
 
     return Token(access_token=access_token, refresh_token=refresh_token, token_type="bearer")
 
@@ -92,7 +92,7 @@ async def refresh_token(
         user = user_crud.find_user_by_id(user_id=user_id, session=session)
         revoke_refresh_token(token=token_data.refresh_token, db=session)
         access_token: str = create_access_token(user_id=user.id)
-        refresh_token: str = create_refresh_token(data={"sub": user.id}, user_id=user.id, db=session)
+        refresh_token: str = create_refresh_token(data={"sub": str(user.id)}, user_id=user.id, db=session)
         return Token(access_token=access_token, refresh_token=refresh_token, token_type="bearer")
     except Exception as exc:
         raise err.BadRequestException("Invalid refresh token") from exc
@@ -100,7 +100,7 @@ async def refresh_token(
 
 @router.post("/logout", status_code=status.HTTP_204_NO_CONTENT)
 async def logout(
-    refresh_token: str,
+    token_data: TokenRefresh,
     user: Annotated[str, Depends(get_current_user)],
     session: Session = Depends(get_session),
 ):
@@ -111,7 +111,7 @@ async def logout(
     try:
         # User will eventually logged out
         # client should remove JWT token after this call
-        revoke_refresh_token(token=refresh_token, db=session)
+        revoke_refresh_token(token=token_data.refresh_token, db=session)
 
     except Exception as exc:
         raise err.BadRequestException("Invalid refresh token") from exc

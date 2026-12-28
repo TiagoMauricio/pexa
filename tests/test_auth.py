@@ -1,9 +1,9 @@
 from fastapi.testclient import TestClient
-from sqlmodel import Session
+from sqlmodel import Session, select
 import jwt
 
 from app.config import settings
-from app.models import User
+from app.models import RefreshToken, User
 
 
 def test_create_user_success(client: TestClient):
@@ -129,3 +129,48 @@ def test_jwt_payload_correct(client: TestClient, session: Session, user, token):
     assert decoded.get("sub") == str(user["id"])
     assert decoded.get("type") == "access"
     assert type(decoded.get("exp")) == int
+
+
+def test_logout_requires_token_in_body(client: TestClient, session: Session, user, token):
+    login_response = client.post(
+        "/api/auth/login",
+        data={"username": user["email"], "password": "testpassword123"},
+    )
+    assert login_response.status_code == 200
+    refresh_token = login_response.json()["refresh_token"]
+    headers = {"Authorization": f"Bearer {token}"}
+
+    query_response = client.post("/api/auth/logout", params={"refresh_token": refresh_token}, headers=headers)
+    assert query_response.status_code == 422
+
+    db_token = session.exec(select(RefreshToken).where(RefreshToken.token == refresh_token)).first()
+    assert db_token is not None
+    assert db_token.revoked is False
+
+    logout_response = client.post("/api/auth/logout", headers=headers, json={"refresh_token": refresh_token})
+    assert logout_response.status_code == 204
+
+    session.refresh(db_token)
+    assert db_token.revoked is True
+
+    refresh_response = client.post("/api/auth/refresh", json={"refresh_token": refresh_token})
+    assert refresh_response.status_code == 400
+    assert refresh_response.json()["message"] == "Invalid refresh token"
+
+
+def test_refresh_token_cannot_be_reused(client: TestClient, user):
+    login_response = client.post(
+        "/api/auth/login",
+        data={"username": user["email"], "password": "testpassword123"},
+    )
+    assert login_response.status_code == 200
+    first_refresh_token = login_response.json()["refresh_token"]
+
+    refresh_response = client.post("/api/auth/refresh", json={"refresh_token": first_refresh_token})
+    assert refresh_response.status_code == 200
+    second_refresh_token = refresh_response.json()["refresh_token"]
+    assert second_refresh_token != first_refresh_token
+
+    reuse_response = client.post("/api/auth/refresh", json={"refresh_token": first_refresh_token})
+    assert reuse_response.status_code == 400
+    assert reuse_response.json()["message"] == "Invalid refresh token"
