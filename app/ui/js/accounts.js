@@ -21,6 +21,18 @@ export async function removeAccountMember(accountId, userId) {
   return api.delete(`${ACCOUNTS_ENDPOINT}/${accountId}/members/${userId}`);
 }
 
+export function isOwnedByUser(account, userId) {
+  if (account?.owner === null || account?.owner === undefined) {
+    return null;
+  }
+
+  if (userId === null || userId === undefined) {
+    return null;
+  }
+
+  return String(account.owner) === String(userId);
+}
+
 export function getCurrentAccount() {
   return JSON.parse(localStorage.getItem("current_account"));
 }

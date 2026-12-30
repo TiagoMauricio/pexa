@@ -3,10 +3,11 @@ import {
   getUserAccounts,
   getAccountMembers,
   addAccountMember,
-  removeAccountMember
+  removeAccountMember,
+  isOwnedByUser
 } from "./accounts.js";
 import { LOGIN_PAGE } from "./constants.js";
-import { loadUserEmail, formatDate } from "./ui.js";
+import { loadUserEmail, formatDate, renderRoleBadge } from "./ui.js";
 
 if (!isAuthenticated()) {
   window.location.replace(LOGIN_PAGE);
@@ -143,14 +144,6 @@ async function init() {
     section.wrapper.classList.remove("d-none");
   }
 
-  function isOwnedByUser(account, userId) {
-    return (
-      account.owner !== null &&
-      account.owner !== undefined &&
-      String(account.owner) === String(userId)
-    );
-  }
-
   async function loadAccounts() {
     if (requestInProgress) return;
 
@@ -192,22 +185,35 @@ async function init() {
     }
   }
 
-  function renderMemberRow(member, canManageMembers) {
+  function renderMemberRow(member, canManageMembers, currentUserId) {
     const row = document.createElement("tr");
 
     const name = document.createElement("td");
     name.className = "fw-semibold";
     name.textContent = member.name || "—";
 
+    if (
+      currentUserId !== null &&
+      currentUserId !== undefined &&
+      member.user_id !== null &&
+      member.user_id !== undefined &&
+      String(member.user_id) === String(currentUserId)
+    ) {
+      name.append(
+        document.createTextNode(" "),
+        Object.assign(document.createElement("span"), {
+          className: "text-muted fw-normal",
+          textContent: "(you)"
+        })
+      );
+    }
+
     const email = document.createElement("td");
     email.textContent = member.email || "—";
 
     const role = document.createElement("td");
     const badge = document.createElement("span");
-    badge.className = member.is_owner
-      ? "badge text-bg-primary"
-      : "badge text-bg-secondary";
-    badge.textContent = member.is_owner ? "Owner" : "Member";
+    renderRoleBadge(badge, Boolean(member.is_owner));
     role.appendChild(badge);
 
     const joined = document.createElement("td");
@@ -246,10 +252,11 @@ async function init() {
     const sortedMembers = [...members].sort(
       (a, b) => Number(Boolean(b.is_owner)) - Number(Boolean(a.is_owner))
     );
+    const currentUserId = getCurrentUser();
 
     for (const member of sortedMembers) {
       membersTableBody.appendChild(
-        renderMemberRow(member, Boolean(account.isOwner))
+        renderMemberRow(member, Boolean(account.isOwner), currentUserId)
       );
     }
 
@@ -294,7 +301,7 @@ async function init() {
   }
 
   function openMembersModal(account) {
-    const isOwner = isOwnedByUser(account, getCurrentUser());
+    const isOwner = isOwnedByUser(account, getCurrentUser()) === true;
 
     activeAccount = {
       id: account.id,

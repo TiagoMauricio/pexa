@@ -50,15 +50,13 @@
     <div id="dashboardContent" class="d-none">
       <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
         <div class="account-header">
-          <label class="visually-hidden" for="accountSwitcher">Account</label>
-          <select id="accountSwitcher"
-                  class="form-select w-auto mw-100 account-switcher"
-                  aria-label="Account"></select>
-          <div class="d-flex align-items-center gap-2 mt-1">
-            <p class="text-muted mb-0" id="currencyCode"></p>
-            <span id="accountRoleBadge"
-                  class="badge text-bg-primary d-none align-middle">Owner</span>
+          <div class="account-header-row d-flex align-items-center flex-wrap gap-2">
+            <label class="visually-hidden" for="accountSwitcher">Account</label>
+            <select id="accountSwitcher"
+                    class="form-select w-auto mw-100 account-switcher"></select>
+            <span id="accountRoleBadge" class="role-badge d-none"></span>
           </div>
+          <p class="text-muted mb-0 mt-1" id="currencyCode"></p>
         </div>
         <div class="d-flex flex-wrap gap-2">
           <button type="button" class="btn btn-danger" data-bs-toggle="modal"
@@ -216,19 +214,18 @@
         <div class="modal-header">
           <h5 class="modal-title" id="transactionModalLabel">Add transaction</h5>
           <button type="button" class="btn-close"
-                  data-bs-dismiss="modal"></button>
+                  data-bs-dismiss="modal" aria-label="Close"></button>
         </div>
         <div class="modal-body">
-          <div id="transactionAccountContext"
-               class="d-flex align-items-center flex-wrap gap-2 mb-3 small text-muted"
-               role="status">
-            <span>Adding to <strong id="transactionAccountName"
-                    class="text-body">—</strong></span>
-            <span id="transactionRoleBadge"
-                  class="badge text-bg-primary d-none align-middle">Owner</span>
-            <span id="transactionSharedNote" class="d-none">
-              Shared account — visible to all members
-            </span>
+          <div id="transactionAccountContext" class="small text-muted mb-3">
+            <div class="d-flex align-items-center flex-wrap gap-2">
+              <span><span id="transactionContextPrefix">Adding to</span>
+                <strong id="transactionAccountName" class="text-body">—</strong></span>
+              <span id="transactionRoleBadge" class="role-badge d-none"></span>
+            </div>
+            <div id="transactionSharedNote" class="mt-1 d-none">
+              Visible to everyone in this account
+            </div>
           </div>
 
           <label class="form-label" for="description">Description</label>

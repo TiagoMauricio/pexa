@@ -16,7 +16,8 @@ body {
   vertical-align: bottom;
 }
 
-.account-header {
+.account-header,
+.account-header-row {
   max-width: 100%;
 }
 
@@ -24,6 +25,32 @@ body {
   min-width: min(16rem, 100%);
   font-size: clamp(1.25rem, 1vw + 1rem, 1.75rem);
   font-weight: 600;
+}
+
+.role-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.2rem 0.55rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  border: 1px solid transparent;
+  border-radius: 50rem;
+  flex-shrink: 0;
+}
+
+.role-badge--owner {
+  background: #cfe2ff;
+  color: #052c65;
+  border-color: #9ec5fe;
+}
+
+.role-badge--member {
+  background: #cff4fc;
+  color: #055160;
+  border-color: #9eeaf9;
 }
 
 .dashboard-card {

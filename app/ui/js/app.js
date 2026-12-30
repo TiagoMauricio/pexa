@@ -5,10 +5,11 @@ import {
   createAccount,
   getCurrentAccount,
   setCurrentAccount,
-  clearCurrentAccount
+  clearCurrentAccount,
+  isOwnedByUser
 } from "./accounts.js";
 import { ACCOUNTS_PAGE, LOGIN_PAGE } from "./constants.js";
-import { loadUserEmail } from "./ui.js";
+import { loadUserEmail, renderRoleBadge } from "./ui.js";
 import {
   getTransactions,
   createTransaction,
@@ -52,20 +53,8 @@ function showEmptyState() {
 }
 
 function isSharedAccount(account) {
-  if (!account || account.owner === undefined || account.owner === null) {
-    return false;
-  }
-
-  return String(account.owner) !== String(getCurrentUser());
-}
-
-function setRoleBadge(badge, shared) {
-  if (!badge) return;
-
-  badge.classList.remove("text-bg-primary", "text-bg-info");
-  badge.textContent = shared ? "Member" : "Owner";
-  badge.classList.add(shared ? "text-bg-info" : "text-bg-primary");
-  badge.classList.remove("d-none");
+  const memberCount = Number(account?.member_count);
+  return Number.isFinite(memberCount) && memberCount > 1;
 }
 
 function updateAccountRoleIndicators(account) {
@@ -75,35 +64,38 @@ function updateAccountRoleIndicators(account) {
   const transactionNote = document.getElementById("transactionSharedNote");
 
   if (!account) {
-    dashboardBadge?.classList.add("d-none");
-    transactionBadge?.classList.add("d-none");
+    renderRoleBadge(dashboardBadge, null);
+    renderRoleBadge(transactionBadge, null);
     transactionNote?.classList.add("d-none");
     if (transactionName) transactionName.textContent = "—";
     return;
   }
 
-  const shared = isSharedAccount(account);
+  const ownership = isOwnedByUser(account, getCurrentUser());
 
-  setRoleBadge(dashboardBadge, shared);
-  setRoleBadge(transactionBadge, shared);
+  renderRoleBadge(dashboardBadge, ownership);
+  renderRoleBadge(transactionBadge, ownership);
 
   if (transactionName) {
     transactionName.textContent = account.name;
   }
 
-  transactionNote?.classList.toggle("d-none", !shared);
+  transactionNote?.classList.toggle("d-none", !isSharedAccount(account));
 }
 
 function renderAccountSwitcher(accounts, selectedId) {
   accountSwitcher.replaceChildren();
 
+  const currentUserId = getCurrentUser();
+
   for (const account of accounts) {
     const option = document.createElement("option");
-    const sharedLabel = isSharedAccount(account) ? " — shared" : "";
+    const memberLabel =
+      isOwnedByUser(account, currentUserId) === false ? " — Member" : "";
 
     option.value = String(account.id);
     option.textContent =
-      `${account.name} (${account.currency_code})${sharedLabel}`;
+      `${account.name} (${account.currency_code})${memberLabel}`;
     option.selected = String(account.id) === String(selectedId);
     accountSwitcher.appendChild(option);
   }
@@ -264,7 +256,8 @@ document.getElementById("accountForm")
       const createdAccount = await createAccount(payload);
       const account = {
         ...createdAccount,
-        owner: createdAccount.owner ?? getCurrentUser()
+        owner: createdAccount.owner ?? getCurrentUser(),
+        member_count: createdAccount.member_count ?? 1
       };
 
       userAccounts = [
@@ -300,6 +293,7 @@ const transactionModal = document.getElementById("transactionModal");
 const transactionForm = document.getElementById("transactionForm");
 const transactionModalLabel = document.getElementById("transactionModalLabel");
 const transactionSubmitButton = document.getElementById("transactionSubmitButton");
+const transactionContextPrefix = document.getElementById("transactionContextPrefix");
 
 let transactionMode = "expense";
 let editingTransaction = null;
@@ -311,6 +305,9 @@ function resetTransactionModalState() {
   transactionMode = "expense";
   transactionModalLabel.textContent = "Add transaction";
   transactionSubmitButton.textContent = "Save transaction";
+  if (transactionContextPrefix) {
+    transactionContextPrefix.textContent = "Adding to";
+  }
 }
 
 function openEditTransaction(transaction) {
@@ -378,6 +375,12 @@ transactionModal.addEventListener("show.bs.modal", (event) => {
   const editTransaction = editingTransaction && !event.relatedTarget
     ? editingTransaction
     : null;
+
+  if (transactionContextPrefix) {
+    transactionContextPrefix.textContent = editTransaction
+      ? "Editing in"
+      : "Adding to";
+  }
 
   if (editTransaction) {
     prepareEditTransaction(editTransaction)
