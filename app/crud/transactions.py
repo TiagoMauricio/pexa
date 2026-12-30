@@ -1,5 +1,5 @@
 from sqlmodel import Session
-from app.utils.messages import CATEGORY_NOT_FOUND
+from app.utils.messages import CATEGORY_NOT_FOUND, RESOURCE_ACCESS_DENIED
 
 from app.crud import accounts as acc_crud
 from app.crud import categories as cat_crud
@@ -46,6 +46,8 @@ def update_transaction(
     transaction: Transaction | None = find_transaction_by_id(transaction_id, session)
     if not transaction:
         raise err.EntityNotFoundException("Transaction not found.")
+    if transaction.user_id != user.id:
+        raise err.NotPermittedException(RESOURCE_ACCESS_DENIED)
 
     update_data = transaction_data.model_dump(exclude_unset=True)
 
@@ -63,8 +65,12 @@ def update_transaction(
     return transaction
 
 
-def delete_transaction(transaction_id: int, session: Session) -> bool:
+def delete_transaction(transaction_id: int, user: User, session: Session) -> bool:
     transaction: Transaction | None = find_transaction_by_id(transaction_id, session)
+    if not transaction:
+        raise err.EntityNotFoundException("Transaction not found.")
+    if transaction.user_id != user.id:
+        raise err.NotPermittedException(RESOURCE_ACCESS_DENIED)
     session.delete(transaction)
     session.commit()
     return True

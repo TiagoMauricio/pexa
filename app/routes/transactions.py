@@ -13,6 +13,7 @@ from app.schemas.transactions import (
     TransactionResponse,
     TransactionUpdate,
 )
+from app.utils import messages
 from app.utils.dependencies import get_current_user
 from app.utils.exceptions import exceptions as err
 
@@ -65,6 +66,8 @@ async def update_transaction(
         raise err.EntityNotFoundException("Transaction not found")
     if not acc_crud.user_has_account_access(user.id, transaction.account_id, session):
         raise err.EntityNotFoundException("User does not have acccess to account.")
+    if transaction.user_id != user.id:
+        raise err.NotPermittedException(messages.RESOURCE_ACCESS_DENIED)
     updated_transaction: Transaction | None = t_crud.update_transaction(transaction_id, transaction_data, user, session)
     return updated_transaction
 
@@ -80,6 +83,8 @@ async def delete_transaction(
         raise err.EntityNotFoundException("Transaction not found")
     if not acc_crud.user_has_account_access(user.id, transaction.account_id, session):
         raise err.NotPermittedException("User does not have acccess to account.")
-    deleted_transaction: bool = t_crud.delete_transaction(transaction_id, session)
+    if transaction.user_id != user.id:
+        raise err.NotPermittedException(messages.RESOURCE_ACCESS_DENIED)
+    deleted_transaction: bool = t_crud.delete_transaction(transaction_id, user, session)
     if not deleted_transaction:
         raise err.UnknownException("Something went wrong while trying to delete transaction.")

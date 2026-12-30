@@ -114,6 +114,15 @@ def create_account(client: TestClient, token: str):
     yield account.json()
 
 
+@pytest.fixture(scope="module", name="second_account")
+def second_account_fixture(client: TestClient, token: str):
+    headers = Helpers.get_bearer_headers(token)
+    payload = {"name": "second-account", "currency_code": "USD", "description": ""}
+    account = client.post("/api/accounts", headers=headers, json=payload)
+    assert account.status_code == 201
+    yield account.json()
+
+
 @pytest.fixture(scope="module", name="second_user")
 def second_user_fixture(client: TestClient):
     user_data = {
@@ -130,3 +139,37 @@ def second_user_fixture(client: TestClient):
 def second_token_fixture(second_user):
     token = create_access_token(user_id=second_user["id"])
     yield token
+
+
+@pytest.fixture(scope="module", name="third_user")
+def third_user_fixture(client: TestClient):
+    user_data = {
+        "email": "third@fixture.com",
+        "name": "Third User",
+        "password": "testpassword123",
+    }
+    response = client.post("/api/auth/register", json=user_data)
+    assert response.status_code == 201
+    yield response.json()
+
+
+@pytest.fixture(scope="module", name="deactivated_user")
+def deactivated_user_fixture(client: TestClient, session: Session):
+    user_data = {
+        "email": "deactivated@fixture.com",
+        "name": "Deactivated User",
+        "password": "testpassword123",
+    }
+    response = client.post("/api/auth/register", json=user_data)
+    assert response.status_code == 201
+    user = response.json()
+
+    from app.models import User
+
+    db_user = session.get(User, user["id"])
+    assert db_user is not None
+    db_user.is_active = False
+    session.add(db_user)
+    session.commit()
+
+    yield user

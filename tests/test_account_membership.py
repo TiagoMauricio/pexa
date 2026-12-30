@@ -1,9 +1,10 @@
+import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import func
 from sqlmodel import select
 
 from app.models import AccountMembership
-from app.utils.security import create_access_token
+from app.utils.messages import MEMBERSHIP_ALREADY_EXISTS, USER_NOT_FOUND
 
 
 def test_get_user_accounts_with_owner_field(helpers, client: TestClient, token, account):
@@ -135,3 +136,81 @@ def test_member_count_increases_when_member_added(helpers, client: TestClient, t
     assert response.status_code == 200
     by_id = {a["id"]: a for a in response.json()}
     assert by_id[account["id"]]["member_count"] == 2
+
+
+def test_add_account_member_by_email(helpers, client: TestClient, token, second_account, second_user):
+    """POST /api/accounts/{id}/members adds a member by email with role member"""
+    headers = helpers.get_bearer_headers(token)
+    response = client.post(
+        f"/api/accounts/{second_account['id']}/members",
+        headers=headers,
+        json={"email": second_user["email"]},
+    )
+    assert response.status_code == 201
+    data = response.json()
+    assert data["user_id"] == second_user["id"]
+    assert data["email"] == second_user["email"]
+    assert data["role"] == "member"
+    assert data["is_owner"] is False
+
+
+def test_add_account_member_by_unknown_email(helpers, client: TestClient, token, account):
+    """POST /api/accounts/{id}/members returns 404 for an unknown email"""
+    headers = helpers.get_bearer_headers(token)
+    response = client.post(
+        f"/api/accounts/{account['id']}/members",
+        headers=headers,
+        json={"email": "unknown-user@example.com"},
+    )
+    assert response.status_code == 404
+    assert response.json()["message"] == USER_NOT_FOUND
+
+
+def test_add_account_member_by_deactivated_user_email(helpers, client: TestClient, token, account, deactivated_user):
+    """POST /api/accounts/{id}/members returns 404 for a deactivated user's email"""
+    headers = helpers.get_bearer_headers(token)
+    response = client.post(
+        f"/api/accounts/{account['id']}/members",
+        headers=headers,
+        json={"email": deactivated_user["email"]},
+    )
+    assert response.status_code == 404
+    assert response.json()["message"] == USER_NOT_FOUND
+
+
+def test_add_account_member_by_email_duplicate(helpers, client: TestClient, token, second_account, third_user):
+    """POST /api/accounts/{id}/members returns 400 when the email is already a member"""
+    headers = helpers.get_bearer_headers(token)
+    first_response = client.post(
+        f"/api/accounts/{second_account['id']}/members",
+        headers=headers,
+        json={"email": third_user["email"]},
+    )
+    assert first_response.status_code == 201
+
+    second_response = client.post(
+        f"/api/accounts/{second_account['id']}/members",
+        headers=headers,
+        json={"email": third_user["email"]},
+    )
+    assert second_response.status_code == 400
+    assert second_response.json()["message"] == MEMBERSHIP_ALREADY_EXISTS
+
+
+@pytest.mark.parametrize(
+    "payload",
+    [
+        {"email": "both@example.com", "user_id": 1},
+        {},
+        {"email": None, "user_id": None},
+    ],
+)
+def test_add_account_member_requires_exactly_one_identifier(helpers, client: TestClient, token, account, payload):
+    """POST /api/accounts/{id}/members returns 422 unless exactly one identifier is provided"""
+    headers = helpers.get_bearer_headers(token)
+    response = client.post(
+        f"/api/accounts/{account['id']}/members",
+        headers=headers,
+        json=payload,
+    )
+    assert response.status_code == 422

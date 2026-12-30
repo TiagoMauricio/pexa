@@ -49,9 +49,16 @@
 
     <div id="dashboardContent" class="d-none">
       <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
-        <div>
-          <h1 class="h3 mb-1" id="accountName"></h1>
-          <p class="text-muted mb-0" id="currencyCode"></p>
+        <div class="account-header">
+          <label class="visually-hidden" for="accountSwitcher">Account</label>
+          <select id="accountSwitcher"
+                  class="form-select w-auto mw-100 account-switcher"
+                  aria-label="Account"></select>
+          <div class="d-flex align-items-center gap-2 mt-1">
+            <p class="text-muted mb-0" id="currencyCode"></p>
+            <span id="accountRoleBadge"
+                  class="badge text-bg-primary d-none align-middle">Owner</span>
+          </div>
         </div>
         <div class="d-flex flex-wrap gap-2">
           <button type="button" class="btn btn-danger" data-bs-toggle="modal"
@@ -131,10 +138,11 @@
                   <th>Description</th>
                   <th>Category</th>
                   <th class="text-end">Amount</th>
+                  <th class="text-end">Actions</th>
                 </tr>
               </thead>
               <tbody id="transactionsTable">
-                <tr><td colspan="4" class="text-muted">Loading…</td></tr>
+                <tr><td colspan="5" class="text-muted">Loading…</td></tr>
               </tbody>
             </table>
           </div>
@@ -211,6 +219,18 @@
                   data-bs-dismiss="modal"></button>
         </div>
         <div class="modal-body">
+          <div id="transactionAccountContext"
+               class="d-flex align-items-center flex-wrap gap-2 mb-3 small text-muted"
+               role="status">
+            <span>Adding to <strong id="transactionAccountName"
+                    class="text-body">—</strong></span>
+            <span id="transactionRoleBadge"
+                  class="badge text-bg-primary d-none align-middle">Owner</span>
+            <span id="transactionSharedNote" class="d-none">
+              Shared account — visible to all members
+            </span>
+          </div>
+
           <label class="form-label" for="description">Description</label>
           <input id="description" name="description" class="form-control mb-3"
                  required>
@@ -230,7 +250,8 @@
         <div class="modal-footer">
           <button type="button" class="btn btn-secondary"
                   data-bs-dismiss="modal">Cancel</button>
-          <button type="submit" class="btn btn-primary">Save transaction</button>
+          <button type="submit" id="transactionSubmitButton"
+                  class="btn btn-primary">Save transaction</button>
         </div>
       </form>
     </div>

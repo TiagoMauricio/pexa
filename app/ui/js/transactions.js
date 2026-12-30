@@ -1,4 +1,5 @@
 import { api } from "./api.js";
+import { getCurrentUser } from "./auth.js";
 import { TRANSACTIONS_ENDPOINT, ACCOUNTS_ENDPOINT } from "./constants.js"
 import { getCategoryById } from "./categories.js"
 
@@ -13,13 +14,32 @@ export async function createTransaction(transaction) {
   return api.post(TRANSACTIONS_ENDPOINT, transaction);
 }
 
-export async function renderTransactions(transactions) {
+export async function updateTransaction(id, transaction) {
+  return api.patch(`${TRANSACTIONS_ENDPOINT}/${id}`, transaction);
+}
+
+export async function deleteTransaction(id) {
+  return api.delete(`${TRANSACTIONS_ENDPOINT}/${id}`);
+}
+
+export function isOwnTransaction(transaction) {
+  return String(transaction.user_id) === String(getCurrentUser());
+}
+
+export async function renderTransactions(
+  transactions,
+  isStale = () => false,
+  actions = {}
+) {
   const table = document.getElementById("transactionsTable");
+  const { onEdit, onDelete } = actions;
+
+  if (isStale()) return;
 
   if (!transactions.length) {
     table.innerHTML = `
       <tr>
-        <td colspan="4" class="text-muted">No transactions found.</td>
+        <td colspan="5" class="text-muted">No transactions found.</td>
       </tr>`;
     return;
   }
@@ -27,9 +47,13 @@ export async function renderTransactions(transactions) {
   table.replaceChildren();
 
   for (const transaction of transactions) {
+    if (isStale()) return;
+
     const row = document.createElement("tr");
 
     const transactionCategory = await getCategoryById(transaction.category_id)
+    if (isStale()) return;
+
     const transactionValue = !transactionCategory.is_expense ? transaction.amount : transaction.amount * -1
     const values = [
       transaction.date ?? "",
@@ -45,6 +69,35 @@ export async function renderTransactions(transactions) {
     }
 
     row.lastElementChild.classList.add("text-end");
+
+    const actionCell = document.createElement("td");
+    actionCell.className = "text-end";
+
+    if (isOwnTransaction(transaction)) {
+      const buttonGroup = document.createElement("div");
+      buttonGroup.className = "d-inline-flex gap-1";
+
+      const editButton = document.createElement("button");
+      editButton.type = "button";
+      editButton.className = "btn btn-outline-secondary btn-sm";
+      editButton.textContent = "Edit";
+      if (typeof onEdit === "function") {
+        editButton.addEventListener("click", () => onEdit(transaction));
+      }
+
+      const deleteButton = document.createElement("button");
+      deleteButton.type = "button";
+      deleteButton.className = "btn btn-outline-danger btn-sm";
+      deleteButton.textContent = "Delete";
+      if (typeof onDelete === "function") {
+        deleteButton.addEventListener("click", () => onDelete(transaction));
+      }
+
+      buttonGroup.append(editButton, deleteButton);
+      actionCell.appendChild(buttonGroup);
+    }
+
+    row.appendChild(actionCell);
     table.appendChild(row);
   }
 }

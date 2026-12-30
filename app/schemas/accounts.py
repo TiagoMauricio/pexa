@@ -1,4 +1,4 @@
-from pydantic import BaseModel, Field, ConfigDict
+from pydantic import BaseModel, EmailStr, Field, ConfigDict, model_validator
 from datetime import datetime
 from typing import ClassVar
 
@@ -48,7 +48,14 @@ class AccountMember(BaseModel):
 class AccountMembershipCreate(BaseModel):
     """Schema for adding a user to an account"""
 
-    user_id: int
+    user_id: int | None = None
+    email: EmailStr | None = None
+
+    @model_validator(mode="after")
+    def exactly_one_identifier(self):
+        if (self.user_id is None) == (self.email is None):
+            raise ValueError("Provide exactly one of email or user_id")
+        return self
 
 
 class AccountWithOwner(Account):

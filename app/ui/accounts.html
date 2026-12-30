@@ -79,6 +79,7 @@
                 <th scope="col">Currency</th>
                 <th scope="col">Created</th>
                 <th scope="col" class="text-end">Members</th>
+                <th scope="col" class="text-end">Actions</th>
               </tr>
             </thead>
             <tbody id="ownedAccountsTable"></tbody>
@@ -102,6 +103,7 @@
                 <th scope="col">Currency</th>
                 <th scope="col">Created</th>
                 <th scope="col" class="text-end">Members</th>
+                <th scope="col" class="text-end">Actions</th>
               </tr>
             </thead>
             <tbody id="memberAccountsTable"></tbody>
@@ -110,6 +112,67 @@
       </div>
     </section>
   </main>
+
+  <div class="modal fade" id="membersModal" tabindex="-1"
+       aria-labelledby="membersModalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="membersModalTitle">Members</h5>
+          <button type="button" class="btn-close"
+                  data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <div id="membersError" class="alert alert-danger d-none" role="alert">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+              <span id="membersErrorMessage"></span>
+              <button type="button" id="retryMembersBtn"
+                      class="btn btn-sm btn-outline-danger d-none">Retry</button>
+            </div>
+          </div>
+
+          <div id="membersLoading" class="text-muted d-none">Loading members…</div>
+
+          <p id="membersEmpty" class="text-muted text-center py-3 d-none">
+            No members to show.
+          </p>
+
+          <div id="membersTableWrapper" class="table-responsive d-none">
+            <table id="membersTable" class="table table-hover align-middle mb-0">
+              <thead>
+                <tr>
+                  <th scope="col">Name</th>
+                  <th scope="col">Email</th>
+                  <th scope="col">Role</th>
+                  <th scope="col">Joined</th>
+                  <th scope="col" class="text-end">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="membersTableBody"></tbody>
+            </table>
+          </div>
+
+          <form id="addMemberForm" class="mt-4 border-top pt-3 d-none">
+            <label class="form-label fw-semibold" for="memberEmail">Add member</label>
+            <div class="input-group">
+              <input id="memberEmail" name="email" type="email"
+                     class="form-control" placeholder="user@example.com"
+                     autocomplete="email" required>
+              <button type="submit" id="addMemberButton"
+                      class="btn btn-primary">Add member</button>
+            </div>
+            <div class="form-text">
+              The user must already have a Pexa account.
+            </div>
+          </form>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary"
+                  data-bs-dismiss="modal">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script type="module" src="js/accounts-page.js"></script>

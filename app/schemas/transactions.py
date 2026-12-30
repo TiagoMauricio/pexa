@@ -17,6 +17,7 @@ class TransactionResponse(BaseTransaction):
     """Base schema for transaction responses"""
 
     id: int
+    user_id: int | None
 
 
 class TransactionUpdate(BaseModel):

@@ -6,6 +6,7 @@ from fastapi import APIRouter, Depends, status
 from sqlmodel import Session
 
 import app.crud.accounts as account_crud
+import app.crud.users as user_crud
 import app.utils.datetime as date_utils
 import app.utils.messages as messages
 from app.database import get_session
@@ -94,10 +95,14 @@ async def add_account_member(
 ) -> dict | None:
     if not account_crud.user_is_account_owner(user.id, account_id, session):
         raise err.NotPermittedException(messages.RESOURCE_ACCESS_DENIED)
-    if not session.get(User, body.user_id):
-        raise err.EntityNotFoundException("User not found")
-    account_crud.add_user_to_account(account_id, body.user_id, session)
-    return account_crud.get_account_member(account_id, body.user_id, session)
+    if body.user_id is not None:
+        target_user = session.get(User, body.user_id)
+    else:
+        target_user = user_crud.find_user_by_email(body.email, session)
+    if not target_user:
+        raise err.EntityNotFoundException(messages.USER_NOT_FOUND)
+    account_crud.add_user_to_account(account_id, target_user.id, session)
+    return account_crud.get_account_member(account_id, target_user.id, session)
 
 
 @router.delete(

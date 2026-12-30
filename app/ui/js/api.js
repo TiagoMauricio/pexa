@@ -160,6 +160,11 @@ export const api = {
     body: JSON.stringify(data)
   }),
 
+  patch: (path, data) => request(path, {
+    method: "PATCH",
+    body: JSON.stringify(data)
+  }),
+
   delete: (path) => request(path, {
     method: "DELETE"
   })

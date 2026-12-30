@@ -16,6 +16,16 @@ body {
   vertical-align: bottom;
 }
 
+.account-header {
+  max-width: 100%;
+}
+
+.account-switcher {
+  min-width: min(16rem, 100%);
+  font-size: clamp(1.25rem, 1vw + 1rem, 1.75rem);
+  font-weight: 600;
+}
+
 .dashboard-card {
   border: 0;
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);

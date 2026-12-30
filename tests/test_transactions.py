@@ -1,7 +1,12 @@
+import pytest
 from fastapi.testclient import TestClient
 from httpx2 import Response
 
-from app.utils.messages import CATEGORY_NOT_FOUND, USER_HAS_NO_ACCOUNT_ACCESS
+from app.utils.messages import (
+    CATEGORY_NOT_FOUND,
+    RESOURCE_ACCESS_DENIED,
+    USER_HAS_NO_ACCOUNT_ACCESS,
+)
 
 from tests.conftest import Helpers
 
@@ -147,3 +152,253 @@ def test_delete_transaction(helpers: type[Helpers], client: TestClient, token: s
 
     response_get: Response = client.get(url=f"{API_URL}/{response_create.json()["id"]}", headers=headers)
     assert response_get.status_code == 404
+
+
+@pytest.fixture(scope="module", name="shared_account")
+def shared_account_fixture(
+    client: TestClient,
+    token: str,
+    second_user: dict,
+):
+    headers: dict[str, str] = Helpers.get_bearer_headers(token)
+    response: Response = client.post(
+        url="/api/accounts",
+        headers=headers,
+        json={
+            "name": "Shared Transactions Account",
+            "currency_code": "USD",
+            "description": "",
+        },
+    )
+    assert response.status_code == 201
+    shared_account = response.json()
+
+    membership_response: Response = client.post(
+        url=f"/api/accounts/{shared_account['id']}/members",
+        headers=headers,
+        json={"user_id": second_user["id"]},
+    )
+    assert membership_response.status_code == 201
+    return shared_account
+
+
+def _create_transaction(
+    helpers: type[Helpers],
+    client: TestClient,
+    token: str,
+    account_id: int,
+) -> Response:
+    payload: dict[str, str | int] = helpers.transaction_payload()
+    payload["account_id"] = account_id
+    return client.post(
+        url=API_URL,
+        headers=helpers.get_bearer_headers(token),
+        json=payload,
+    )
+
+
+def test_transaction_responses_include_creator_user_id(
+    helpers: type[Helpers],
+    client: TestClient,
+    token: str,
+    second_user: dict,
+    second_token: str,
+    shared_account: dict,
+):
+    create_response: Response = _create_transaction(helpers, client, second_token, shared_account["id"])
+    assert create_response.status_code == 201
+    created: dict = create_response.json()
+    assert created["user_id"] == second_user["id"]
+
+    get_response: Response = client.get(
+        url=f"{API_URL}/{created['id']}",
+        headers=helpers.get_bearer_headers(token),
+    )
+    assert get_response.status_code == 200
+    assert get_response.json()["user_id"] == second_user["id"]
+
+    list_response: Response = client.get(
+        url=f"/api/accounts/{shared_account['id']}/transactions",
+        headers=helpers.get_bearer_headers(token),
+        params={"from_date": "2020-01-01", "to_date": "2030-01-01"},
+    )
+    assert list_response.status_code == 200
+    matching = [transaction for transaction in list_response.json() if transaction["id"] == created["id"]]
+    assert len(matching) == 1
+    assert matching[0]["user_id"] == second_user["id"]
+
+
+def test_member_can_create_transaction_in_shared_account(
+    helpers: type[Helpers],
+    client: TestClient,
+    token: str,
+    second_token: str,
+    shared_account: dict,
+):
+    response: Response = _create_transaction(helpers, client, second_token, shared_account["id"])
+
+    assert response.status_code == 201
+    assert response.json()["account_id"] == shared_account["id"]
+
+    get_response: Response = client.get(
+        url=f"{API_URL}/{response.json()['id']}",
+        headers=helpers.get_bearer_headers(token),
+    )
+    assert get_response.status_code == 200
+
+
+def test_member_cannot_update_another_users_transaction(
+    helpers: type[Helpers],
+    client: TestClient,
+    token: str,
+    second_token: str,
+    shared_account: dict,
+):
+    create_response: Response = _create_transaction(helpers, client, token, shared_account["id"])
+    assert create_response.status_code == 201
+    original: dict = create_response.json()
+
+    response: Response = client.patch(
+        url=f"{API_URL}/{original['id']}",
+        headers=helpers.get_bearer_headers(second_token),
+        json={"description": "Updated by member", "amount": 999},
+    )
+    assert response.status_code == 403
+    assert response.json()["message"] == RESOURCE_ACCESS_DENIED
+
+    get_response: Response = client.get(
+        url=f"{API_URL}/{original['id']}",
+        headers=helpers.get_bearer_headers(token),
+    )
+    assert get_response.status_code == 200
+    assert get_response.json() == original
+
+
+def test_member_cannot_delete_another_users_transaction(
+    helpers: type[Helpers],
+    client: TestClient,
+    token: str,
+    second_token: str,
+    shared_account: dict,
+):
+    create_response: Response = _create_transaction(helpers, client, token, shared_account["id"])
+    assert create_response.status_code == 201
+    transaction_id: int = create_response.json()["id"]
+
+    response: Response = client.delete(
+        url=f"{API_URL}/{transaction_id}",
+        headers=helpers.get_bearer_headers(second_token),
+    )
+    assert response.status_code == 403
+    assert response.json()["message"] == RESOURCE_ACCESS_DENIED
+
+    get_response: Response = client.get(
+        url=f"{API_URL}/{transaction_id}",
+        headers=helpers.get_bearer_headers(token),
+    )
+    assert get_response.status_code == 200
+
+
+def test_account_owner_cannot_modify_members_transaction(
+    helpers: type[Helpers],
+    client: TestClient,
+    token: str,
+    second_token: str,
+    shared_account: dict,
+):
+    create_response: Response = _create_transaction(helpers, client, second_token, shared_account["id"])
+    assert create_response.status_code == 201
+    original: dict = create_response.json()
+
+    update_response: Response = client.patch(
+        url=f"{API_URL}/{original['id']}",
+        headers=helpers.get_bearer_headers(token),
+        json={"description": "Updated by owner"},
+    )
+    assert update_response.status_code == 403
+    assert update_response.json()["message"] == RESOURCE_ACCESS_DENIED
+
+    delete_response: Response = client.delete(
+        url=f"{API_URL}/{original['id']}",
+        headers=helpers.get_bearer_headers(token),
+    )
+    assert delete_response.status_code == 403
+    assert delete_response.json()["message"] == RESOURCE_ACCESS_DENIED
+
+    get_response: Response = client.get(
+        url=f"{API_URL}/{original['id']}",
+        headers=helpers.get_bearer_headers(second_token),
+    )
+    assert get_response.status_code == 200
+    assert get_response.json() == original
+
+
+def test_member_can_update_and_delete_own_transaction(
+    helpers: type[Helpers],
+    client: TestClient,
+    second_token: str,
+    shared_account: dict,
+):
+    headers: dict[str, str] = helpers.get_bearer_headers(second_token)
+    create_response: Response = _create_transaction(helpers, client, second_token, shared_account["id"])
+    assert create_response.status_code == 201
+    transaction_id: int = create_response.json()["id"]
+
+    update_payload: dict[str, str | int | float] = {
+        "category_id": 4,
+        "description": "Updated by creator",
+        "amount": 12.5,
+    }
+    update_response: Response = client.patch(
+        url=f"{API_URL}/{transaction_id}",
+        headers=headers,
+        json=update_payload,
+    )
+    assert update_response.status_code == 200
+    assert update_response.json()["category_id"] == update_payload["category_id"]
+    assert update_response.json()["description"] == update_payload["description"]
+    assert update_response.json()["amount"] == update_payload["amount"]
+
+    delete_response: Response = client.delete(
+        url=f"{API_URL}/{transaction_id}",
+        headers=headers,
+    )
+    assert delete_response.status_code == 204
+
+    get_response: Response = client.get(
+        url=f"{API_URL}/{transaction_id}",
+        headers=headers,
+    )
+    assert get_response.status_code == 404
+
+
+def test_existing_account_access_restrictions_remain_intact(
+    helpers: type[Helpers],
+    client: TestClient,
+    token: str,
+    second_token: str,
+    account: dict[str, str],
+):
+    create_response: Response = _create_transaction(helpers, client, token, account["id"])
+    assert create_response.status_code == 201
+    original: dict = create_response.json()
+
+    update_response: Response = client.patch(
+        url=f"{API_URL}/{original['id']}",
+        headers=helpers.get_bearer_headers(second_token),
+        json={"description": "Unauthorized update"},
+    )
+    assert update_response.status_code == 404
+
+    delete_response: Response = client.delete(
+        url=f"{API_URL}/{original['id']}",
+        headers=helpers.get_bearer_headers(second_token),
+    )
+    assert delete_response.status_code == 403
+
+    get_response: Response = client.get(
+        url=f"{API_URL}/{original['id']}",
+        headers=helpers.get_bearer_headers(token),
+    )
+    assert get_response.status_code == 200
+    assert get_response.json() == original
