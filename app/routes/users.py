@@ -9,12 +9,12 @@ import app.crud.users as user_crud
 from app.database import get_session
 from app.models import User
 from app.schemas.accounts import AccountWithOwner as AccountSchema
+from app.schemas.users import PasswordChange
 from app.schemas.users import User as UserResponse
 from app.schemas.users import UserUpdate
 from app.utils import messages
 from app.utils.dependencies import get_current_user
 from app.utils.exceptions import exceptions as err
-from app.utils.security import revoke_refresh_token
 
 router: APIRouter = APIRouter()
 
@@ -35,6 +35,17 @@ async def update_me(
 ) -> User:
     """Update current user profile"""
     return user_crud.update_user(user, body, session)
+
+
+@router.post(path="/me/change-password", status_code=status.HTTP_200_OK)
+async def change_password(
+    body: PasswordChange,
+    user: Annotated[User, Depends(get_current_user)],
+    session: Session = Depends(get_session),
+) -> dict[str, str]:
+    """Change current user's password"""
+    user_crud.change_password(user, body, session)
+    return {"message": "Password changed successfully"}
 
 
 @router.delete(path="/me", status_code=status.HTTP_204_NO_CONTENT)

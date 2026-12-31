@@ -9,7 +9,7 @@ export async function loadUserEmail(target = "userEmail") {
 
   try {
     const user = await fetchCurrentUser();
-    element.textContent = user?.email || "Account";
+    element.textContent = user?.name || user?.email || "Account";
   } catch {
     element.textContent = "Account";
   }

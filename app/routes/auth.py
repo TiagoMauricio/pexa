@@ -10,6 +10,7 @@ from app.database import get_session
 from app.schemas.token import Token, TokenRefresh
 from app.schemas.users import User as UserResponse
 from app.schemas.users import UserCreate
+from app.utils import messages
 from app.utils.dependencies import get_current_user
 from app.utils.exceptions import exceptions as err
 from app.utils.security import (
@@ -35,12 +36,10 @@ def authenticate_user(email: str, password: str, session: Session):
 @router.post("/register", response_model=UserResponse, status_code=status.HTTP_201_CREATED)
 async def register_user(user_data: UserCreate, session: Session = Depends(get_session)) -> UserResponse:
     """Register a new user."""
-    # Check if user with this email already exists
-    existing_user = user_crud.find_user_by_email(user_data.email, session)
+    # Check if user with this email already exists (including soft-deleted users)
+    existing_user = user_crud.find_any_user_by_email(user_data.email, session)
     if existing_user:
-        raise err.BadRequestException(
-            "User with this email already exists",
-        )
+        raise err.BadRequestException(messages.EMAIL_ALREADY_EXISTS)
 
     # Create new user
     # TODO: return 400 if password is not ok
@@ -90,11 +89,13 @@ async def refresh_token(
         payload = verify_refresh_token(token_data.refresh_token, db=session)
         user_id: int = int(payload.get("sub"))
         user = user_crud.find_user_by_id(user_id=user_id, session=session)
+        if not user or not user.is_active:
+            raise err.AuthenticationException("Invalid refresh token")
         revoke_refresh_token(token=token_data.refresh_token, db=session)
         access_token: str = create_access_token(user_id=user.id)
         refresh_token: str = create_refresh_token(data={"sub": str(user.id)}, user_id=user.id, db=session)
         return Token(access_token=access_token, refresh_token=refresh_token, token_type="bearer")
-    except Exception as exc:
+    except (err.AuthenticationException, ValueError) as exc:
         raise err.BadRequestException("Invalid refresh token") from exc
 
 

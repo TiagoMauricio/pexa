@@ -8,7 +8,7 @@ import {
   clearCurrentAccount,
   isOwnedByUser
 } from "./accounts.js";
-import { ACCOUNTS_PAGE, LOGIN_PAGE } from "./constants.js";
+import { ACCOUNTS_PAGE, PROFILE_PAGE, LOGIN_PAGE } from "./constants.js";
 import { loadUserEmail, renderRoleBadge } from "./ui.js";
 import {
   getTransactions,
@@ -25,6 +25,11 @@ import { renderCharts } from "./charts.js";
 const manageAccountsLink = document.getElementById("manageAccountsLink");
 if (manageAccountsLink) {
   manageAccountsLink.href = ACCOUNTS_PAGE;
+}
+
+const profileLink = document.getElementById("profileLink");
+if (profileLink) {
+  profileLink.href = PROFILE_PAGE;
 }
 
 const accountSwitcher = document.getElementById("accountSwitcher");
