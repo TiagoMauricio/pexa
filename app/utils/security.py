@@ -112,6 +112,17 @@ def verify_refresh_token(token: str, db: Session) -> dict[str, Any]:
         raise credentials_exception
 
 
+def revoke_all_user_refresh_tokens(user_id: int, db: Session) -> None:
+    """Stage revocation of all active refresh tokens belonging to a user.
+
+    The caller is responsible for committing the transaction.
+    """
+    tokens = db.exec(select(RefreshToken).where(RefreshToken.user_id == user_id, RefreshToken.revoked == False)).all()  # noqa: E712
+    for token in tokens:
+        token.revoked = True
+        db.add(token)
+
+
 def revoke_refresh_token(token: str, db: Session) -> None:
     """Revoke a refresh token by adding it to the database"""
     try:

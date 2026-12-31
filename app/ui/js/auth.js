@@ -99,8 +99,7 @@ export async function logout() {
       });
     }
   } finally {
-    localStorage.removeItem("access_token");
-    localStorage.removeItem("refresh_token");
+    clearLocalSession();
     window.location.href = LOGIN_PAGE;
   }
 }
@@ -110,6 +109,24 @@ export function getCurrentUser() {
 
 export async function fetchCurrentUser() {
   return api.get(`${USERS_ENDPOINT}/me`);
+}
+
+export async function updateCurrentUser(userData) {
+  return api.patch(`${USERS_ENDPOINT}/me`, userData);
+}
+
+export async function changeCurrentUserPassword(passwordData) {
+  return api.post(`${USERS_ENDPOINT}/me/change-password`, passwordData);
+}
+
+export async function deleteCurrentUser() {
+  return api.delete(`${USERS_ENDPOINT}/me`);
+}
+
+export function clearLocalSession() {
+  localStorage.removeItem("access_token");
+  localStorage.removeItem("refresh_token");
+  localStorage.removeItem("current_account");
 }
 
 function parseJwt (token) {

@@ -70,6 +70,7 @@ export function refreshAccessToken() {
 function expireSession() {
   localStorage.removeItem("access_token");
   localStorage.removeItem("refresh_token");
+  localStorage.removeItem("current_account");
 
   if (!redirecting && !isAuthPage()) {
     redirecting = true;
