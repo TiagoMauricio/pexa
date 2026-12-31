@@ -1,39 +1,36 @@
 import { isAuthenticated, logout, getCurrentUser }
   from "./auth.js";
-import { getUserAccounts, createAccount, getCurrentAccount, setCurrentAccount }
-  from "./accounts.js";
+import {
+  getUserAccounts,
+  createAccount,
+  getCurrentAccount,
+  setCurrentAccount,
+  clearCurrentAccount,
+  isOwnedByUser
+} from "./accounts.js";
 import { ACCOUNTS_PAGE, LOGIN_PAGE } from "./constants.js";
-import { loadUserEmail } from "./ui.js";
+import { loadUserEmail, renderRoleBadge } from "./ui.js";
+import {
+  getTransactions,
+  createTransaction,
+  updateTransaction,
+  deleteTransaction,
+  isOwnTransaction,
+  renderTransactions,
+  calculateSummary
+} from "./transactions.js";
+import { getCategoryById, renderFormCategories } from "./categories.js";
+import { renderCharts } from "./charts.js";
 
 const manageAccountsLink = document.getElementById("manageAccountsLink");
 if (manageAccountsLink) {
   manageAccountsLink.href = ACCOUNTS_PAGE;
 }
 
-if (!isAuthenticated()) {
-  window.location.replace(LOGIN_PAGE);
-} else {
-  const userId = getCurrentUser();
-  const userAccounts = await getUserAccounts(userId);
+const accountSwitcher = document.getElementById("accountSwitcher");
 
-  if (Array.isArray(userAccounts) && userAccounts.length > 0) {
-    const currentAccount = setCurrentAccount(userAccounts[0]);
-    showDashboard();
-    document.getElementById("accountName").textContent = currentAccount.name;
-    document.getElementById("currencyCode").textContent = currentAccount.currency_code;
-    await loadDashboard();
-  } else {
-    showEmptyState();
-    document.getElementById("accountName").textContent = "--";
-  }
-}
-
-
-import { getTransactions, createTransaction, renderTransactions, calculateSummary }
-  from "./transactions.js";
-import { renderFormCategories } from "./categories.js";
-
-import { renderCharts } from "./charts.js";
+let userAccounts = [];
+let dashboardRequestId = 0;
 
 function showError(message) {
   const element = document.getElementById("errorMessage");
@@ -55,10 +52,94 @@ function showEmptyState() {
   document.getElementById("emptyState")?.classList.remove("d-none");
 }
 
-async function loadDashboard() {
-  clearError();
+function isSharedAccount(account) {
+  const memberCount = Number(account?.member_count);
+  return Number.isFinite(memberCount) && memberCount > 1;
+}
 
-  const currentAccount = await getCurrentAccount()
+function updateAccountRoleIndicators(account) {
+  const dashboardBadge = document.getElementById("accountRoleBadge");
+  const transactionName = document.getElementById("transactionAccountName");
+  const transactionBadge = document.getElementById("transactionRoleBadge");
+  const transactionNote = document.getElementById("transactionSharedNote");
+
+  if (!account) {
+    renderRoleBadge(dashboardBadge, null);
+    renderRoleBadge(transactionBadge, null);
+    transactionNote?.classList.add("d-none");
+    if (transactionName) transactionName.textContent = "—";
+    return;
+  }
+
+  const ownership = isOwnedByUser(account, getCurrentUser());
+
+  renderRoleBadge(dashboardBadge, ownership);
+  renderRoleBadge(transactionBadge, ownership);
+
+  if (transactionName) {
+    transactionName.textContent = account.name;
+  }
+
+  transactionNote?.classList.toggle("d-none", !isSharedAccount(account));
+}
+
+function renderAccountSwitcher(accounts, selectedId) {
+  accountSwitcher.replaceChildren();
+
+  const currentUserId = getCurrentUser();
+
+  for (const account of accounts) {
+    const option = document.createElement("option");
+    const memberLabel =
+      isOwnedByUser(account, currentUserId) === false ? " — Member" : "";
+
+    option.value = String(account.id);
+    option.textContent =
+      `${account.name} (${account.currency_code})${memberLabel}`;
+    option.selected = String(account.id) === String(selectedId);
+    accountSwitcher.appendChild(option);
+  }
+
+  const hasAccounts = accounts.length > 0;
+  accountSwitcher.disabled = !hasAccounts;
+  accountSwitcher.classList.toggle("d-none", !hasAccounts);
+}
+
+function updateAccountHeader(account) {
+  accountSwitcher.value = String(account.id);
+  document.getElementById("currencyCode").textContent = account.currency_code;
+  updateAccountRoleIndicators(account);
+}
+
+function setDashboardLoading() {
+  document.getElementById("totalBalance").textContent = "—";
+  document.getElementById("totalIncome").textContent = "—";
+  document.getElementById("transactionVolume").textContent = "—";
+
+  const table = document.getElementById("transactionsTable");
+  const row = document.createElement("tr");
+  const cell = document.createElement("td");
+
+  cell.colSpan = 5;
+  cell.className = "text-muted";
+  cell.textContent = "Loading…";
+  row.appendChild(cell);
+  table.replaceChildren(row);
+}
+
+async function loadDashboard() {
+  const currentAccount = getCurrentAccount();
+
+  if (!currentAccount) {
+    return;
+  }
+
+  const requestId = ++dashboardRequestId;
+  const isStale = () => requestId !== dashboardRequestId;
+
+  clearError();
+  setDashboardLoading();
+
   const currency = new Intl.NumberFormat("en-GB", {
     style: "currency",
     currency: currentAccount.currency_code
@@ -66,17 +147,20 @@ async function loadDashboard() {
 
   try {
     const transactions = await getTransactions(currentAccount.id);
+    if (isStale()) return;
 
-    renderTransactions(transactions);
-    renderCharts(transactions);
+    await renderTransactions(transactions, isStale, {
+      onEdit: openEditTransaction,
+      onDelete: confirmDeleteTransaction
+    });
+    if (isStale()) return;
+
+    await renderCharts(transactions, isStale);
+    if (isStale()) return;
 
     const summary = await calculateSummary(transactions);
+    if (isStale()) return;
 
-    // make it coloured based on the Number
-    // negative red
-    // positive green
-    // income green
-    // volume black
     document.getElementById("totalBalance").textContent =
       currency.format(summary.balance);
 
@@ -85,19 +169,64 @@ async function loadDashboard() {
 
     document.getElementById("transactionVolume").textContent =
       currency.format(summary.volume);
-
   } catch (error) {
-    showError(error.message);
+    if (isStale()) return;
+    showError(error.message || "Unable to load dashboard.");
   }
 }
+
+async function initialize() {
+  if (!isAuthenticated()) {
+    window.location.replace(LOGIN_PAGE);
+    return;
+  }
+
+  loadUserEmail();
+  renderFormCategories("expense");
+
+  const userId = getCurrentUser();
+  const accounts = await getUserAccounts(userId);
+  userAccounts = Array.isArray(accounts) ? accounts : [];
+
+  if (userAccounts.length === 0) {
+    clearCurrentAccount();
+    renderAccountSwitcher([], null);
+    updateAccountRoleIndicators(null);
+    document.getElementById("currencyCode").textContent = "";
+    showEmptyState();
+    return;
+  }
+
+  const storedAccount = getCurrentAccount();
+  const selectedAccount =
+    userAccounts.find(
+      (account) => String(account.id) === String(storedAccount?.id)
+    ) ?? userAccounts[0];
+
+  setCurrentAccount(selectedAccount);
+  renderAccountSwitcher(userAccounts, selectedAccount.id);
+  updateAccountHeader(selectedAccount);
+  showDashboard();
+  await loadDashboard();
+}
+
+accountSwitcher.addEventListener("change", async () => {
+  const selectedAccount = userAccounts.find(
+    (account) => String(account.id) === accountSwitcher.value
+  );
+
+  if (!selectedAccount) return;
+
+  setCurrentAccount(selectedAccount);
+  updateAccountHeader(selectedAccount);
+  await loadDashboard();
+});
 
 document.getElementById("refreshBtn")
   .addEventListener("click", loadDashboard);
 
 document.getElementById("logoutBtn")
   .addEventListener("click", logout);
-
-loadUserEmail();
 
 document.getElementById("accountForm")
   .addEventListener("submit", async (event) => {
@@ -124,15 +253,27 @@ document.getElementById("accountForm")
     };
 
     try {
-      const account = await createAccount(payload);
+      const createdAccount = await createAccount(payload);
+      const account = {
+        ...createdAccount,
+        owner: createdAccount.owner ?? getCurrentUser(),
+        member_count: createdAccount.member_count ?? 1
+      };
+
+      userAccounts = [
+        ...userAccounts.filter(
+          (existing) => String(existing.id) !== String(account.id)
+        ),
+        account
+      ];
 
       setCurrentAccount(account);
       form.reset();
 
-      showDashboard();
-      document.getElementById("accountName").textContent = account.name;
-      document.getElementById("currencyCode").textContent = account.currency_code;
+      renderAccountSwitcher(userAccounts, account.id);
+      updateAccountHeader(account);
 
+      showDashboard();
       bootstrap.Modal.getOrCreateInstance(
         document.getElementById("accountModal")
       ).hide();
@@ -149,69 +290,168 @@ document.getElementById("accountForm")
   });
 
 const transactionModal = document.getElementById("transactionModal");
+const transactionForm = document.getElementById("transactionForm");
+const transactionModalLabel = document.getElementById("transactionModalLabel");
+const transactionSubmitButton = document.getElementById("transactionSubmitButton");
+const transactionContextPrefix = document.getElementById("transactionContextPrefix");
+
 let transactionMode = "expense";
+let editingTransaction = null;
+
+function resetTransactionModalState() {
+  transactionForm.reset();
+  document.getElementById("date").value = new Date().toISOString().slice(0, 10);
+  editingTransaction = null;
+  transactionMode = "expense";
+  transactionModalLabel.textContent = "Add transaction";
+  transactionSubmitButton.textContent = "Save transaction";
+  if (transactionContextPrefix) {
+    transactionContextPrefix.textContent = "Adding to";
+  }
+}
+
+function openEditTransaction(transaction) {
+  if (!isOwnTransaction(transaction)) return;
+
+  editingTransaction = transaction;
+  bootstrap.Modal.getOrCreateInstance(transactionModal).show();
+}
+
+async function confirmDeleteTransaction(transaction) {
+  if (!isOwnTransaction(transaction)) return;
+
+  const description = transaction.description?.trim();
+  const message = description
+    ? `Delete transaction "${description}"? This cannot be undone.`
+    : "Delete this transaction? This cannot be undone.";
+
+  if (!window.confirm(message)) return;
+
+  try {
+    clearError();
+    await deleteTransaction(transaction.id);
+    await loadDashboard();
+  } catch (error) {
+    showError(error.message || "Unable to delete transaction.");
+  }
+}
+
+async function prepareEditTransaction(transaction) {
+  transactionModalLabel.textContent = "Edit transaction";
+  transactionSubmitButton.textContent = "Save changes";
+
+  document.getElementById("description").value = transaction.description ?? "";
+  document.getElementById("amount").value = transaction.amount ?? "";
+  document.getElementById("date").value = transaction.date ?? "";
+
+  let mode = "expense";
+
+  try {
+    const category = await getCategoryById(transaction.category_id);
+    if (editingTransaction !== transaction) return;
+    mode = category.is_expense ? "expense" : "income";
+  } catch (error) {
+    if (editingTransaction !== transaction) return;
+    showError(error.message || "Unable to load transaction category.");
+  }
+
+  transactionMode = mode;
+
+  try {
+    await renderFormCategories(mode);
+  } catch (error) {
+    if (editingTransaction !== transaction) return;
+    showError(error.message || "Unable to load categories.");
+    return;
+  }
+
+  if (editingTransaction !== transaction) return;
+  document.getElementById("category").value = String(transaction.category_id);
+}
 
 transactionModal.addEventListener("show.bs.modal", (event) => {
+  updateAccountRoleIndicators(getCurrentAccount());
+
+  const editTransaction = editingTransaction && !event.relatedTarget
+    ? editingTransaction
+    : null;
+
+  if (transactionContextPrefix) {
+    transactionContextPrefix.textContent = editTransaction
+      ? "Editing in"
+      : "Adding to";
+  }
+
+  if (editTransaction) {
+    prepareEditTransaction(editTransaction)
+      .catch((error) => showError(error.message || "Unable to load transaction."));
+    return;
+  }
+
+  editingTransaction = null;
   const mode = event.relatedTarget?.dataset.transactionMode;
 
   if (mode === "expense" || mode === "income") {
     transactionMode = mode;
   }
 
-  document.getElementById("transactionModalLabel").textContent =
+  transactionModalLabel.textContent =
     transactionMode === "income" ? "Add income" : "Add expense";
+  transactionSubmitButton.textContent = "Save transaction";
 
   renderFormCategories(transactionMode)
     .catch((error) => showError(error.message));
 });
 
 transactionModal.addEventListener("hidden.bs.modal", () => {
-  document.getElementById("transactionForm").reset();
-  document.getElementById("date").value = new Date().toISOString().slice(0, 10);
+  resetTransactionModalState();
 });
 
-// Fill categories
-renderFormCategories("expense")
+transactionForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  clearError();
 
+  const form = event.currentTarget;
+  const data = new FormData(form);
 
-document.getElementById("transactionForm")
-  .addEventListener("submit", async (event) => {
-    event.preventDefault();
-    clearError();
+  const currentAccount = getCurrentAccount();
 
-    const form = event.currentTarget;
-    const data = new FormData(form);
+  if (!currentAccount) {
+    showError("Create an account before adding a transaction.");
+    return;
+  }
 
-    const currentAccount = getCurrentAccount();
+  const transaction = {
+    description: data.get("description"),
+    amount: Number(data.get("amount")),
+    category_id: data.get("category"),
+    date: data.get("date")
+  };
 
-    if (!currentAccount) {
-      showError("Create an account before adding a transaction.");
-      return;
+  const transactionBeingEdited = editingTransaction;
+
+  try {
+    if (transactionBeingEdited) {
+      await updateTransaction(transactionBeingEdited.id, transaction);
+    } else {
+      await createTransaction({
+        ...transaction,
+        account_id: currentAccount.id
+      });
     }
 
-    const transaction = {
-      description: data.get("description"),
-      amount: Number(data.get("amount")),
-      category_id: data.get("category"),
-      date: data.get("date"),
-      account_id: currentAccount.id
-    };
+    resetTransactionModalState();
 
-    try {
-      await createTransaction(transaction);
+    bootstrap.Modal.getOrCreateInstance(transactionModal).hide();
 
-      form.reset();
+    await loadDashboard();
 
-      bootstrap.Modal.getOrCreateInstance(
-        document.getElementById("transactionModal")
-      ).hide();
-
-      await loadDashboard();
-
-    } catch (error) {
-      showError(error.message);
-    }
-  });
+  } catch (error) {
+    showError(error.message);
+  }
+});
 
 document.getElementById("date").value =
   new Date().toISOString().slice(0, 10);
+
+await initialize();

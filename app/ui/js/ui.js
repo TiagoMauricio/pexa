@@ -15,6 +15,23 @@ export async function loadUserEmail(target = "userEmail") {
   }
 }
 
+export function renderRoleBadge(element, isOwner) {
+  if (!element) return;
+
+  element.classList.add("role-badge");
+  element.classList.remove("role-badge--owner", "role-badge--member");
+
+  if (isOwner !== true && isOwner !== false) {
+    element.textContent = "";
+    element.classList.add("d-none");
+    return;
+  }
+
+  element.textContent = isOwner ? "Owner" : "Member";
+  element.classList.add(isOwner ? "role-badge--owner" : "role-badge--member");
+  element.classList.remove("d-none");
+}
+
 export function formatDate(value) {
   if (!value) return "—";
 

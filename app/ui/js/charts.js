@@ -3,13 +3,17 @@ import { getCategoryById } from "./categories.js";
 let timeChart;
 let categoryChart;
 
-export async function renderCharts(transactions) {
+export async function renderCharts(transactions, isStale = () => false) {
   const byDate = {};
   const byCategory = {};
 
 
   for (const transaction of transactions) {
+    if (isStale()) return;
+
     const category = await getCategoryById(transaction.category_id);
+    if (isStale()) return;
+
     if (category.is_expense) {
       const amount = Number(transaction.amount || 0);
       const date = transaction.date || "Unknown";
@@ -18,6 +22,8 @@ export async function renderCharts(transactions) {
       byCategory[category.name] = (byCategory[category.name] || 0) + amount;
     }
   }
+
+  if (isStale()) return;
 
   if (timeChart) timeChart.destroy();
   if (categoryChart) categoryChart.destroy();
