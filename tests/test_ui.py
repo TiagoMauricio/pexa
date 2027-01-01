@@ -28,14 +28,14 @@ class DashboardParser(HTMLParser):
                 self.dashboard_depth = None
 
 
-def test_dashboard_has_create_account_button(client: TestClient):
-    """Dashboard offers a Create account action even when accounts already exist."""
-    response = client.get("/ui/index.html")
+def test_accounts_page_has_create_account_button(client: TestClient):
+    """The accounts page offers a Create account action in its header."""
+    response = client.get("/ui/accounts.html")
     assert response.status_code == 200
 
     parser = DashboardParser()
     parser.feed(response.text)
 
-    create_buttons = [button for button in parser.buttons if button.get("data-bs-target") == "#accountModal"]
-    assert create_buttons, "dashboardContent must contain a button that opens the account modal"
+    assert 'id="createAccountHeaderButton"' in response.text
+    assert 'data-bs-target="#accountModal"' in response.text
     assert '<div class="modal fade" id="accountModal"' in response.text
