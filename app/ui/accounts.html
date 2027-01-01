@@ -46,7 +46,14 @@
         <h1 class="h3 mb-1">Manage Accounts</h1>
         <p class="text-muted mb-0">Accounts you belong to</p>
       </div>
-      <a href="/ui/index.html" class="btn btn-outline-secondary btn-sm">Back to dashboard</a>
+      <div class="d-flex flex-wrap gap-2">
+        <button type="button" id="createAccountHeaderButton"
+                class="btn btn-primary btn-sm" data-bs-toggle="modal"
+                data-bs-target="#accountModal">
+          Create account
+        </button>
+        <a href="/ui/index.html" class="btn btn-outline-secondary btn-sm">Back to dashboard</a>
+      </div>
     </div>
 
     <div id="errorMessage" class="alert alert-danger d-none" role="alert">
@@ -117,6 +124,64 @@
       </div>
     </section>
   </main>
+
+  <div class="modal fade" id="accountModal" tabindex="-1"
+       aria-labelledby="accountModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+      <form id="accountForm" class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="accountModalLabel">Create account</h5>
+          <button type="button" class="btn-close"
+                  data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <div id="accountError" class="alert alert-danger d-none" role="alert"></div>
+
+          <label class="form-label" for="accountNameInput">Name</label>
+          <input id="accountNameInput" name="name" type="text"
+                 class="form-control mb-3" required maxlength="100">
+
+          <label class="form-label" for="accountCurrency">Currency</label>
+          <select id="accountCurrency" name="currency_code"
+                  class="form-select mb-3" required>
+            <option value="" selected disabled>Select a currency</option>
+            <option value="USD">USD — US Dollar</option>
+            <option value="EUR">EUR — Euro</option>
+            <option value="GBP">GBP — British Pound</option>
+            <option value="CAD">CAD — Canadian Dollar</option>
+            <option value="AUD">AUD — Australian Dollar</option>
+            <option value="JPY">JPY — Japanese Yen</option>
+            <option value="CHF">CHF — Swiss Franc</option>
+            <option value="CNY">CNY — Chinese Yuan</option>
+            <option value="INR">INR — Indian Rupee</option>
+            <option value="BRL">BRL — Brazilian Real</option>
+            <option value="MXN">MXN — Mexican Peso</option>
+            <option value="NZD">NZD — New Zealand Dollar</option>
+            <option value="SEK">SEK — Swedish Krona</option>
+            <option value="NOK">NOK — Norwegian Krone</option>
+            <option value="DKK">DKK — Danish Krone</option>
+            <option value="PLN">PLN — Polish Zloty</option>
+            <option value="CZK">CZK — Czech Koruna</option>
+            <option value="ZAR">ZAR — South African Rand</option>
+            <option value="SGD">SGD — Singapore Dollar</option>
+            <option value="HKD">HKD — Hong Kong Dollar</option>
+            <option value="KRW">KRW — South Korean Won</option>
+            <option value="TRY">TRY — Turkish Lira</option>
+          </select>
+
+          <label class="form-label" for="accountDescription">Description</label>
+          <textarea id="accountDescription" name="description"
+                    class="form-control" rows="2" maxlength="500"></textarea>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary"
+                  data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" id="createAccountButton"
+                  class="btn btn-primary">Create account</button>
+        </div>
+      </form>
+    </div>
+  </div>
 
   <div class="modal fade" id="membersModal" tabindex="-1"
        aria-labelledby="membersModalTitle" aria-hidden="true">

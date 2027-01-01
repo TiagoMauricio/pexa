@@ -1,6 +1,7 @@
 import { isAuthenticated, logout, getCurrentUser } from "./auth.js";
 import {
   getUserAccounts,
+  createAccount,
   getAccountMembers,
   addAccountMember,
   removeAccountMember,
@@ -423,6 +424,46 @@ async function init() {
       addMemberInProgress = false;
       addMemberButton.disabled = false;
       addMemberButton.textContent = "Add member";
+    }
+  });
+
+
+  const accountForm = document.getElementById("accountForm");
+  const createAccountButton = document.getElementById("createAccountButton");
+  const accountError = document.getElementById("accountError");
+
+  accountForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    if (createAccountButton.disabled) return;
+
+    accountError.textContent = "";
+    accountError.classList.add("d-none");
+    createAccountButton.disabled = true;
+    createAccountButton.textContent = "Creating...";
+
+    const data = new FormData(accountForm);
+    const description = String(data.get("description") || "").trim();
+    const payload = {
+      name: String(data.get("name") || "").trim(),
+      currency_code: data.get("currency_code"),
+      description: description || null
+    };
+
+    try {
+      await createAccount(payload);
+      accountForm.reset();
+      bootstrap.Modal.getOrCreateInstance(
+        document.getElementById("accountModal")
+      ).hide();
+      await loadAccounts();
+    } catch (err) {
+      accountError.textContent = err?.message || "Unable to create account.";
+      accountError.classList.remove("d-none");
+      return;
+    } finally {
+      createAccountButton.disabled = false;
+      createAccountButton.textContent = "Create account";
     }
   });
 
